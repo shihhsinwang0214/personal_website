@@ -438,6 +438,7 @@ export const experience = {
     '<strong>NCTS Algebraic Geometry Seminar 2023</strong> – "Families of Jets on Du Val Singularities"',
   ],
   service: [
+    '<strong>Area Chair:</strong> ICLR 2027, ICML 2027',
     '<strong>Conference Reviewer:</strong> ICLR 2025–2026, ICML 2024–2026, NeurIPS 2024–2026, AISTATS 2025–2026',
     '<strong>Journal Reviewer:</strong> TMLR, SIAM J. on Applied Algebra and Geometry, ACM TOSN',
   ],
