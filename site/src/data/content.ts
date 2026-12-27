@@ -14,6 +14,7 @@ export interface Publication {
   url?: string; // title link; omit when no authoritative URL exists
   authors: string; // HTML (keeps <span class="me"> emphasis)
   venue: string;
+  note?: string;
   links?: LinkItem[];
   bibtex?: string; // built from the repository's own records; omit when unverified
 }
@@ -113,8 +114,8 @@ export const research = [
 export const uiText = {
   recent: { en: 'Recent', zh: '最新消息' },
   experienceMore: { en: 'Experience →', zh: '完整經歷 →' },
-  notes: { en: 'Notes', zh: '筆記' },
-  notesMore: { en: 'All notes →', zh: '所有筆記 →' },
+  notes: { en: 'Learning resources', zh: '學習資源' },
+  notesMore: { en: 'All learning resources →', zh: '所有學習資源 →' },
   research: { en: 'Research', zh: '研究方向' },
   selectedPubs: { en: 'Selected publications', zh: '代表著作' },
   pubsMore: { en: 'All publications →', zh: '所有著作 →' },
@@ -135,6 +136,12 @@ export const heroContent = {
 };
 
 const newsItems: NewsItem[] = [
+  {
+    date: 'Dec 2026',
+    html: '"Enhancing Parallel Tempering for Test-Time Steering in Masked Diffusion Models" accepted to <strong>ICLR 2027</strong>. This is the full conference version of our ICML 2026 GenBio spotlight paper.',
+    htmlZh: '「Enhancing Parallel Tempering for Test-Time Steering in Masked Diffusion Models」獲 <strong>ICLR 2027</strong> 接受，是我們 ICML 2026 GenBio spotlight 論文的正式會議版本。',
+    links: [{ label: '[Publications]', href: 'publications' }],
+  },
   {
     date: 'Nov 2026',
     html: 'Applications are <strong>open</strong> for undergraduate project students, MS students, and PhD students. See <a href="/personal_website/handbook/join">Join the Lab</a> for how to apply.',
@@ -216,6 +223,19 @@ export const publications: PublicationGroup[] = [
     group: 'Machine Learning',
     items: [
       {
+        title: 'Enhancing Parallel Tempering for Test-Time Steering in Masked Diffusion Models',
+        authors: '<a href="https://openreview.net/profile?id=~Po-Yi_Lu1" target="_blank" rel="noopener">Po-Yi Lu</a>, <a href="https://openreview.net/profile?id=~Zhi_Rui_Tam1" target="_blank" rel="noopener">Zhi Rui Tam</a>, <a href="https://openreview.net/profile?id=~Hsuan-Tien_Lin1" target="_blank" rel="noopener">Hsuan-Tien Lin</a>, <a href="https://openreview.net/profile?id=~Shih-Hsin_Wang1" target="_blank" rel="noopener"><span class="me">Shih-Hsin Wang</span></a>',
+        venue: 'ICLR 2027',
+        note: 'Full conference version of our ICML 2026 GenBio spotlight paper.',
+        links: [{ label: '[Workshop version · Spotlight]', href: 'https://openreview.net/pdf?id=RdCA2rtWXR' }],
+        bibtex: `@inproceedings{lu2027enhancing,
+  title={Enhancing Parallel Tempering for Test-Time Steering in Masked Diffusion Models},
+  author={Lu, Po-Yi and Tam, Zhi Rui and Lin, Hsuan-Tien and Wang, Shih-Hsin},
+  booktitle={International Conference on Learning Representations (ICLR)},
+  year={2027}
+}`,
+      },
+      {
         title: 'FdAudio: MeanFlow-Anchored Fréchet-Distance Post-Training for One-Step Text-to-Audio Generation',
         authors: 'Huang, K. P., Lu, B. R., Chung, H. L., <span class="me">Wang, S. H.</span>, Lee, H. Y.',
         venue: 'SLT 2026',
@@ -242,6 +262,7 @@ export const publications: PublicationGroup[] = [
         url: 'https://openreview.net/pdf?id=RdCA2rtWXR',
         authors: 'Lu, P. Y., Lin, H. T., <span class="me">Wang, S. H</span>.',
         venue: 'ICML 2026 GenBio [Spotlight]',
+        note: 'An earlier workshop version of "Enhancing Parallel Tempering for Test-Time Steering in Masked Diffusion Models" (ICLR 2027).',
         bibtex: `@inproceedings{lu2026improving,
   title={Improving the Efficacy of Test-Time Steering in Masked Diffusion Models with Parallel Tempering},
   author={Lu, P. Y. and Lin, H. T. and Wang, S. H.},

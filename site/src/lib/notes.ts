@@ -321,6 +321,12 @@ export interface GroupMeta {
   description?: Record<Lang, string>;
   ordered?: boolean;
   startHere?: boolean;
+  resources?: {
+    href: string;
+    title: Record<Lang, string>;
+    description: Record<Lang, string>;
+    label: Record<Lang, string>;
+  }[];
 }
 export const groupMeta: Record<string, GroupMeta> = {
   'From Noise to Data': {
@@ -342,6 +348,20 @@ export const groupMeta: Record<string, GroupMeta> = {
       zh: '學術論文寫作技巧。',
       en: 'Craft for academic paper writing.',
     },
+    resources: [
+      {
+        href: 'https://research-writing-lab-ntu.sam-wang-0132.chatgpt.site/',
+        title: {
+          zh: '好問題，值得你好好地說',
+          en: 'Research Writing Lab · 好問題，值得你好好地說',
+        },
+        description: {
+          zh: '如何說服別人，你做的是好研究？從分子 GNN 與少步生成案例出發，先找出疑問，再比較 A／B 改寫，練習從論文到簡報與 Poster 的完整論證。',
+          en: 'Compare A/B drafts through molecular GNN and few-step generation cases, and practice building a research argument from papers to talks and posters. Chinese guidance with English research examples.',
+        },
+        label: { zh: '互動教材 · 外部網站', en: 'Interactive resource · External site' },
+      },
+    ],
   },
   'Website & Tooling': {
     description: {
