@@ -1,5 +1,6 @@
 ---
 import PixelIcon from './PixelIcon.astro';
+import { courseGuides, courseStartNote } from '../lib/learningCatalog';
 import type { Lang, NoteEntry } from '../lib/notes';
 import {
   areaAnchor,
@@ -22,6 +23,7 @@ import {
   tierLabels,
   courses,
   hiddenCourseKeys,
+  isPublishedNote,
 } from '../lib/notes';
 import { groupName, groupCode, noteTitles } from '../lib/noteRefs';
 import { withBase } from '../lib/url';
@@ -39,6 +41,7 @@ interface Props {
 }
 
 const { lang, notes, allNotes = notes } = Astro.props;
+const availableNotes = allNotes.filter(isPublishedNote);
 const otherLang = lang === 'zh' ? 'en' : 'zh';
 const grouped = groupNotes(notes);
 const courseBlocks = courseSections(notes, lang).filter((course) => course.noteCount > 0);
@@ -89,8 +92,8 @@ const learningPaths = [
       <p class="notes-intro">
         {
           lang === 'zh'
-            ? '你現在想學什麼？從正在做的事出發，找到適合的課程、筆記與互動教材。'
-            : 'What would you like to learn? Find courses, notes and interactive resources for what you are working on.'
+            ? '依目標選課，確認建議基礎，再從第一篇開始。'
+            : 'Choose a question, check the suggested background, and find your first note.'
         }
       </p>
       <p class="learning-choice">
@@ -100,14 +103,15 @@ const learningPaths = [
     </div>
   </div>
 
+  <ReadingResume lang={lang} notes={allNotes} />
+
   <SearchPanel lang={lang} compact />
   <nav class="learning-paths" aria-label={lang === 'zh' ? '依學習目的找教材' : 'Find resources by learning goal'}>
     {learningPaths.map((path) => (
       <a class="learning-path" href={`#${path.id}`} data-learning-path data-open-list>
-        <PixelIcon name={path.icon} size={30} class="learning-path-icon" />
+        <PixelIcon name={path.icon} size={22} class="learning-path-icon" />
         <span class="learning-path-copy">
           <strong>{path.title[lang]}</strong>
-          <span>{path.description[lang]}</span>
           <small>{path.examples[lang]}</small>
         </span>
         <PixelIcon name="right" size={18} class="learning-path-arrow" />
@@ -115,10 +119,9 @@ const learningPaths = [
     ))}
   </nav>
 
-  <ReadingResume lang={lang} notes={allNotes} />
 
   <div class="learning-catalog-head">
-    <h2>{lang === 'zh' ? '瀏覽教材' : 'Browse resources'}</h2>
+    <h2>{lang === 'zh' ? '選一門，開始學習' : 'Choose a course and begin'}</h2>
     <div class="view-toggle" role="group" aria-label={lang === 'zh' ? '顯示方式' : 'View'}>
       <button type="button" class="view-toggle-btn" data-view-btn="list" aria-pressed="true">
         <PixelIcon name="list" size={16} />
@@ -182,7 +185,8 @@ const learningPaths = [
               const ready = course.lectures.filter((l) => !l.comingSoon);
               const allNotes = ready.flatMap((l) => l.notes);
               const courseLatest = latestNoteDate(allNotes);
-              const firstNote = allNotes[0];
+              const firstNote = courseStartNote(allNotes, availableNotes);
+              const guide = courseGuides[course.key];
               const firstLang = firstNote?.data.status === 'missing' ? (firstNote.data.lang === 'zh' ? 'en' : 'zh') : firstNote?.data.lang;
               const isFoundation = def?.kind === 'foundation';
               const reuse = isFoundation ? reuseOf(course.key) : 0;
@@ -191,7 +195,8 @@ const learningPaths = [
                   <a class="course-row-main" href={withBase(courseRoute(course.key, lang))}>
                     <span class="tone-dot" aria-hidden="true"></span>
                     <span class="course-row-copy">
-                      <span class="course-row-title">{course.title}</span>
+                      <span class="course-row-title">{guide?.title[lang] ?? course.title}</span>
+                      {lang === 'zh' && guide && <span class="course-row-original-title">{course.title}</span>}
                       <span class="course-row-meta">
                         {ready.length} {lang === 'zh' ? '個單元' : 'units'} · {course.noteCount} {lang === 'zh' ? '篇' : 'notes'}
                         {courseLatest ? ` · ${formatNoteDate(courseLatest, lang)}` : ''}
@@ -209,10 +214,18 @@ const learningPaths = [
                     )}
                     <PixelIcon name="right" class="disclosure-chevron" size={18} />
                   </a>
-                  {def?.description[lang] && <p class="course-row-description">{def.description[lang]}</p>}
+                  {guide ? (
+                    <div class="course-entry-guide">
+                      <p><strong>{lang === 'zh' ? '適合你，如果' : 'A good fit if'}</strong> {guide.goal[lang]}</p>
+                      <p><strong>{lang === 'zh' ? '建議基礎' : 'Suggested background'}</strong> {guide.background[lang]}</p>
+                      {guide.foundations.length > 0 && <nav class="course-foundation-links" aria-label={`${guide.title[lang]}${lang === 'zh' ? '的基礎教材' : ' foundation resources'}`}>
+                        {guide.foundations.map((key) => <a href={`#${courseAnchor(key)}`} data-open-list>{courseGuides[key].title[lang]}</a>)}
+                      </nav>}
+                    </div>
+                  ) : def?.description[lang] && <p class="course-row-description">{def.description[lang]}</p>}
                   <div class="course-row-actions">
-                    {firstNote && <a class="course-start-link" href={withBase(noteHref(firstNote))}>{lang === 'zh' ? '從第一篇開始' : 'Start with the first note'}{firstLang !== lang ? (lang === 'zh' ? '（英文）' : ' (Chinese)') : ''} →</a>}
-                    <a href={withBase(courseRoute(course.key, lang))}>{lang === 'zh' ? '課程總覽' : 'Course overview'}</a>
+                    {firstNote && <a class="course-start-link" href={withBase(noteHref(firstNote))}><span>{lang === 'zh' ? '從這篇開始' : 'Start here'}{firstLang !== lang ? (lang === 'zh' ? '（英文）' : ' (Chinese)') : ''}</span><strong>{titles.of(firstNote)}</strong></a>}
+                    <a class="course-overview-link" href={withBase(courseRoute(course.key, lang))}>{lang === 'zh' ? '課程總覽' : 'Course overview'}</a>
                   </div>
                   <details class="course-row-units">
                     <summary>{lang === 'zh' ? `瀏覽 ${ready.length} 個單元` : `Browse ${ready.length} units`}</summary>
@@ -369,19 +382,20 @@ const learningPaths = [
 </section>
 
 <style>
+  .notes-index { gap:16px; }
   .learning-paths {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-    margin: 4px 0 28px;
+    gap: 10px;
+    margin: 0;
   }
   .learning-path {
     position: relative;
     display: grid;
-    grid-template-columns: 34px minmax(0, 1fr) 18px;
+    grid-template-columns: 24px minmax(0, 1fr) 18px;
     align-items: start;
     gap: 14px;
-    padding: 22px;
+    padding: 14px 16px;
     border: 1px solid var(--border-strong, var(--border));
     border-radius: 5px;
     background: var(--surface);
@@ -406,7 +420,7 @@ const learningPaths = [
   .learning-path-copy { display: grid; gap: 7px; min-width: 0; }
   .learning-path-copy strong { font-size: 1.05rem; }
   .learning-path-copy > span { color: var(--text-muted); font-size: .9rem; line-height: 1.7; }
-  .learning-path-copy small { color: var(--accent); font-size: .8rem; }
+  .learning-path-copy small { color: var(--accent); font-size: .875rem; line-height:1.5; }
   .learning-path :global(.learning-path-icon) { margin-top: 2px; }
   .learning-path :global(.learning-path-arrow) { color: var(--accent); margin-top: 5px; }
   .learning-catalog-head {
@@ -415,7 +429,7 @@ const learningPaths = [
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin: 28px 0 20px;
+    margin: 8px 0 0;
   }
   .learning-catalog-head h2 { margin: 0; font-size: 1.15rem; }
   .learning-section { scroll-margin-top: calc(var(--header-h) + 24px); }
@@ -435,9 +449,30 @@ const learningPaths = [
   .learning-subject > span:not(.learning-subject-action) { color: var(--text-muted); font-size: .85rem; }
   .learning-subject > .learning-resource-kind { font-family: var(--font-mono); font-size: .75rem; }
   .learning-subject-action { display: flex; align-items: center; gap: 6px; color: var(--accent); font-size: .85rem; }
+  .notes-index-header { padding-bottom:16px; }
+  .notes-index :global(.reading-resume) { margin:0; }
+  .notes-index :global(.search-panel--compact) { margin:0; padding:12px; }
+  .notes-index :global(.search-status:empty) { margin:0; }
+  .notes-index-header { margin-bottom:0; }
+  .notes-index-header .learning-choice { border:0; background:none; padding:0; justify-content:flex-start; margin:4px 0 0; }
+  .course-row-original-title { display:block; font-size:.875rem; line-height:1.5; color:var(--text-muted); margin:4px 0; }
+  .course-entry-guide { display:grid; gap:10px; }
+  .course-entry-guide p { margin:0; font-size:1rem; line-height:1.8; }
+  .course-entry-guide p strong { display:block; font-size:.875rem; color:var(--accent); font-weight:600; }
+  .course-foundation-links { display:flex; flex-wrap:wrap; gap:6px 16px; }
+  .course-foundation-links a { display:inline-flex; align-items:center; min-height:44px; font-size:.875rem; text-underline-offset:4px; }
+  .course-row-actions { align-items:stretch; gap:10px 18px; }
+  .course-row-actions .course-start-link { display:grid; gap:4px; padding:12px 16px; border:1px solid var(--field-rule); border-radius:5px; background:var(--accent-soft); min-width:0; flex:1 1 260px; }
+  .course-start-link span { font-size:.875rem; font-weight:500; }
+  .course-start-link strong { font-size:1rem; line-height:1.65; font-weight:600; }
+  .course-row-actions .course-overview-link { font-size:.875rem; }
+  .course-row-units > summary { font-size:.875rem; }
+  @media (max-width:359px) { .learning-path-copy strong { font-size:.875rem; } }
   @media (max-width: 600px) {
-    .learning-paths, .learning-subjects { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-    .learning-path { padding: 18px 16px; gap: 12px; }
+    .learning-subjects { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .learning-path { padding: 12px; gap: 8px; grid-template-columns:22px minmax(0,1fr); min-height:64px; align-items:center; }
+    .learning-path-copy strong { font-size:.95rem; }
+    .learning-path-copy small, .learning-path :global(.learning-path-arrow) { display:none; }
   }
 </style>
 
