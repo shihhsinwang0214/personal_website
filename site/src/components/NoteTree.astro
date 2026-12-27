@@ -10,7 +10,7 @@ import {
   courseKeyForGroup,
   courseRoute,
   lectureAnchor,
-  notesForLang,
+  readableNotesForLang,
   noteHref,
   notesIndexRoute,
   noteRoute,
@@ -25,7 +25,7 @@ interface Props {
 }
 const { entry, allNotes, lang } = Astro.props;
 const titles = await noteTitles();
-const published = notesForLang(allNotes, lang);
+const published = readableNotesForLang(allNotes, lang);
 const courseKey = courseKeyForGroup(entry.data.group);
 const course = courseKey ? courseByKey(courseKey) : undefined;
 
@@ -74,7 +74,7 @@ const groupSiblings = course ? [] : published.filter((n) => n.data.group === ent
                     >
                       <a href={withBase(noteHref(note))} aria-current={note.data.slug === entry.data.slug ? 'page' : undefined}>
                         <span class="note-tree-code">{titles.codeOf(note)}</span>
-                        <span class="note-tree-name">{stripNoteCode(note.data.title)}</span>
+                        <span class="note-tree-name">{stripNoteCode(note.data.title)}{note.data.lang !== lang ? (lang === 'zh' ? '（English）' : ' (Chinese)') : ''}</span>
                       </a>
                     </li>
                   ))}
@@ -112,6 +112,6 @@ const groupSiblings = course ? [] : published.filter((n) => n.data.group === ent
     )
   }
   <p class="note-tree-foot">
-    {lang === 'zh' ? '亮起的是這台瀏覽器讀過的篇。' : 'Lit items are what this browser has read.'}
+    {lang === 'zh' ? '亮起的是這台瀏覽器開啟過的篇。' : 'Lit items have been opened in this browser.'}
   </p>
 </aside>

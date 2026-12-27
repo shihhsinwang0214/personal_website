@@ -1,0 +1,28 @@
+---
+import { researchHighlights, publicationAnchor } from '../data/researchHighlights';
+import { withBase } from '../lib/url';
+interface Props { lang: 'zh' | 'en' }
+const { lang } = Astro.props;
+const zh = lang === 'zh';
+---
+<section class="home-section research-highlights" aria-labelledby="research-highlights-title">
+  <div class="home-section-head"><h2 id="research-highlights-title">{zh ? '研究亮點' : 'Research highlights'}</h2><a href={withBase(zh ? 'zh/publications' : 'publications')}>{zh ? '所有著作' : 'All publications'}</a></div>
+  <div class="research-highlight-grid">
+    {researchHighlights.map(item => <article class="research-highlight" data-highlight={item.kind}>
+      <p class="research-highlight-venue">{item.paper.venue}</p>
+      <svg class="research-highlight-art" viewBox="0 0 200 100" aria-hidden="true" focusable="false">
+        {item.kind === 'rigidity' && <><path d="m24 70 40-48 48 56 52-52 16 55-68-3-88-8 88-48 52 4-52 52-48-56 48 0"/><g>{[[24,70],[64,22],[112,78],[164,26],[180,81],[112,22]].map(([cx,cy])=><circle cx={cx} cy={cy} r="7"/>)}</g></>}
+        {item.kind === 'protein' && <><path d="M16 70Q32 0 48 70T80 70T112 70M120 30l22 42 22-42 22 42M12 85h180"/><path class="highlight-apricot" d="M42 24h30m-25 14h30m-24 14h30M130 20h50"/><g>{[[16,70],[48,70],[80,70],[112,70],[142,72],[164,30],[186,72]].map(([cx,cy])=><circle cx={cx} cy={cy} r="5"/>)}</g></>}
+        {item.kind === 'flow' && <><path d="M12 26C65 26 100 5 186 12M12 50h174M12 74c53 0 88 21 174 14"/><path class="highlight-apricot" d="m90 17 13 4-9 10m-2 12 12 7-12 7m-2 12 13 7-12 7"/>{[[35,26],[65,50],[35,74],[155,15],[170,50],[155,85]].map(([cx,cy])=><circle cx={cx} cy={cy} r="6"/>)}</>}
+        {item.kind === 'tempering' && <><path d="M12 20h176M12 50h176M12 80h176"/><path class="highlight-apricot" d="m66 24 24 22m0-22L66 46m54 8 24 22m0-22-24 22"/>{[[24,12],[110,12],[40,42],[158,42],[24,72],[94,72]].map(([x,y])=><rect x={x} y={y} width="16" height="16" rx="2"/>)}</>}
+      </svg>
+      <h3>{item.question[lang]}</h3>
+      <p class="research-highlight-summary">{item.description[lang]}</p>
+      <p class="research-highlight-title">{item.paper.title}</p>
+      <div class="research-highlight-links">
+        <a href={item.paper.url ?? withBase(`${zh ? 'zh/' : ''}publications#${publicationAnchor(item.paper.title)}`)}>{item.paper.url ? (zh ? '閱讀論文' : 'Read paper') : (zh ? '查看著作紀錄' : 'Publication record')}</a>
+        {item.paper.links?.map(link => <a href={withBase(link.href)}>{link.label.replace(/^\[|\]$/g, '')}</a>)}
+      </div>
+    </article>)}
+  </div>
+</section>

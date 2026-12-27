@@ -17,7 +17,8 @@ import {
   noteTone,
   notesIndexRoute,
   researchAreaLabelForNote,
-  siblingNotes,
+  courseReadingNotes,
+  readableNotesForLang,
   statusLabels,
 } from '../lib/notes';
 import { inlineMath } from '../lib/inlineMath';
@@ -36,7 +37,6 @@ interface Props {
 const { entry, allNotes, lang } = Astro.props;
 const dojoScript = dojoForNote(await getCollection('dojo'), entry.data.label, entry.data.slug, lang);
 const { Content, headings } = await render(entry);
-const { previous, next } = siblingNotes(allNotes, entry);
 // Position codes ("W3.3") are derived from the note's group + order, never typed into
 // frontmatter, so a week can be renumbered without touching any note.
 const titles = await noteTitles();
@@ -55,12 +55,19 @@ const alternates = alternate
 const researchAreaLabel = researchAreaLabelForNote(entry, lang);
 const courseKey = courseKeyForGroup(entry.data.group);
 const course = courseKey ? courseByKey(courseKey) : undefined;
+const sequence = course ? courseReadingNotes(allNotes, course, lang)
+  : readableNotesForLang(allNotes, lang).filter(note => note.data.category === entry.data.category && note.data.group === entry.data.group);
+const position = sequence.findIndex(note => note.data.slug === entry.data.slug);
+const previous = position > 0 ? sequence[position - 1] : undefined;
+const next = position >= 0 ? sequence[position + 1] : undefined;
+const unitNotes = sequence.filter(note => note.data.group === entry.data.group);
+const unitPosition = unitNotes.findIndex(note => note.data.slug === entry.data.slug);
 const tone = noteTone(entry);
 const noteCode = titles.codeOf(entry);
 const lectureCode = groupCode(entry.data.group);
 // Breadcrumb: 筆記 / 課程 / W5 / W5.2 — every level is a link back up the tree.
 const crumbs: { label: string; href?: string }[] = [
-  { label: lang === 'zh' ? '筆記' : 'Notes', href: withBase(notesIndexRoute(lang)) },
+  { label: lang === 'zh' ? '學習資源' : 'Learning resources', href: withBase(notesIndexRoute(lang)) },
   ...(course
     ? [
         { label: course.title[lang], href: withBase(courseRoute(course.key, lang)) },
@@ -175,6 +182,12 @@ const articleJsonLd = {
           <span>{formatNoteDate(entry.data.updated, lang)}</span>
         </p>
         <h1>{displayTitle}</h1>
+        {course && position >= 0 && <aside class="note-learning-position" aria-label={lang === 'zh' ? '目前學習位置' : 'Your learning position'}>
+          <p><strong>{lang === 'zh' ? '目前位置' : 'You are here'}</strong> {lang === 'zh' ? `本課第 ${position + 1} / ${sequence.length} 篇 · 本單元第 ${unitPosition + 1} / ${unitNotes.length} 篇` : `Note ${position + 1} of ${sequence.length} · Unit note ${unitPosition + 1} of ${unitNotes.length}`}</p>
+          <a href={withBase(`${courseRoute(course.key, lang)}#${lectureAnchor(entry.data.group)}`)}>{lang === 'zh' ? '查看本單元的學習順序' : 'See this unit in the course'}</a>
+          {next ? <p class="note-next-preview">{next.data.group !== entry.data.group ? (lang === 'zh' ? '接著進入下一單元：' : 'Next unit: ') : (lang === 'zh' ? '下一篇：' : 'Next: ')}<a href={withBase(noteHref(next))}>{titles.of(next)}{next.data.lang !== lang ? (lang === 'zh' ? '（English）' : ' (Chinese)') : ''}</a></p>
+            : <p>{lang === 'zh' ? '這是本課目前已提供的最後一篇，可回總覽複習其他單元。' : 'This is the last currently available note. Return to the course to revisit other units.'}</p>}
+        </aside>}
         {
           dojoScript && (
             <p class="note-dojo-banner">
@@ -206,7 +219,7 @@ const articleJsonLd = {
       </header>
 
       <div class="note-grid">
-        <aside class="note-toc" aria-label={lang === 'zh' ? '章節目錄' : 'Table of contents'}>
+        <aside class="note-toc" id="note-contents" tabindex="-1" aria-label={lang === 'zh' ? '章節目錄' : 'Table of contents'}>
           <details class="toc-disclosure" open>
             <summary>{lang === 'zh' ? '本篇目錄' : 'On this page'}</summary>
             {
@@ -232,7 +245,7 @@ const articleJsonLd = {
         </div>
       </div>
 
-      <nav class="note-prev-next" aria-label="Previous and next notes">
+      <nav class="note-prev-next" aria-label={lang === 'zh' ? '上一篇與下一篇' : 'Previous and next notes'}>
         {
           previous ? (
             <a href={withBase(noteHref(previous))} data-read-slug={previous.data.slug}>
@@ -246,7 +259,7 @@ const articleJsonLd = {
         {
           next ? (
             <a class="is-next" href={withBase(noteHref(next))} data-read-slug={next.data.slug}>
-              <span>{lang === 'zh' ? '下一篇' : 'Next'} <PixelIcon name="right" size={14} /></span>
+              <span>{next.data.group !== entry.data.group ? (lang === 'zh' ? '下一單元' : 'Next unit') : (lang === 'zh' ? '下一篇' : 'Next')} <PixelIcon name="right" size={14} /></span>
               {titles.of(next)}
             </a>
           ) : (
@@ -255,8 +268,15 @@ const articleJsonLd = {
         }
       </nav>
 
+      {course && !next && <p class="note-course-end"><a href={withBase(courseRoute(course.key, lang))}>{lang === 'zh' ? '回課程總覽，整理這次學到的內容' : 'Return to the course and review what you explored'}</a></p>}
       {entry.data.status !== 'missing' && <Comments lang={lang} />}
     </article>
+    {course && <nav class="note-mobile-route" aria-label={lang === 'zh' ? '閱讀快捷導覽' : 'Reading shortcuts'}>
+      {previous ? <a href={withBase(noteHref(previous))} aria-label={`${lang === 'zh' ? '上一篇：' : 'Previous: '}${titles.of(previous)}`}>{lang === 'zh' ? '上一篇' : 'Previous'}</a> : <span>{lang === 'zh' ? '第一篇' : 'First note'}</span>}
+      <a href={withBase(`${courseRoute(course.key, lang)}#${lectureAnchor(entry.data.group)}`)}><small>{noteCode}</small>{lang === 'zh' ? '課程路線' : 'Course'}</a>
+      <a href="#note-contents" data-note-contents-link>{lang === 'zh' ? '本篇目錄' : 'Contents'}</a>
+      {next ? <a class="is-next" href={withBase(noteHref(next))} aria-label={`${lang === 'zh' ? '下一篇：' : 'Next: '}${titles.of(next)}`}>{lang === 'zh' ? '下一篇' : 'Next'}</a> : <span>{lang === 'zh' ? '本課末篇' : 'Last note'}</span>}
+    </nav>}
   </main>
 
   <script>
@@ -286,6 +306,7 @@ const articleJsonLd = {
       const backTop = document.querySelector('.back-to-top') as HTMLElement | null;
       const body = document.querySelector('.note-body') as HTMLElement | null;
       const toc = document.querySelector<HTMLDetailsElement>('.toc-disclosure');
+      document.querySelectorAll('[data-note-contents-link]').forEach(link => link.addEventListener('click', () => { if (toc) toc.open = true; }));
       const wide = window.matchMedia('(min-width: 860px)');
       const syncToc = () => { if (toc) toc.open = wide.matches; };
       syncToc();

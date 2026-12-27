@@ -13,7 +13,7 @@ import {
   formatNoteDate,
   latestNoteDate,
   lectureAnchor,
-  notesForLang,
+  readableNotesForLang,
   noteHref,
   notesIndexRoute,
   noteRoute,
@@ -23,6 +23,7 @@ import {
 import { groupName, groupCode, noteTitles, resolveNoteRef, stripNoteCode } from '../lib/noteRefs';
 import type { ResolvedNoteRef } from '../lib/noteRefs';
 import { withBase } from '../lib/url';
+import { courseGuides } from '../lib/learningCatalog';
 
 interface Props {
   course: CourseDef;
@@ -32,7 +33,8 @@ interface Props {
 const { course, allNotes, lang } = Astro.props;
 const zh = lang === 'zh';
 const titles = await noteTitles();
-const published = notesForLang(allNotes, lang);
+const published = readableNotesForLang(allNotes, lang);
+const guide = courseGuides[course.key];
 const lectureName = (group: string) => groupName(group, lang);
 /** "導航的三十秒：Taylor 展開與「假設直線」" → "Taylor 展開與「假設直線」" — chips show the tool, not the hook. */
 const toolName = (title: string) => {
@@ -79,7 +81,7 @@ for (const lecture of course.lectures) {
 const totalNotes = lectures.reduce((n, l) => n + l.notes.length, 0);
 const readyUnitCount = lectures.filter((l) => l.notes.length > 0).length;
 const plannedUnitCount = lectures.length - readyUnitCount;
-const firstNote = lectures[0]?.notes[0];
+const firstNote = lectures.flatMap(lecture => lecture.notes)[0];
 const latest = latestNoteDate(lectures.flatMap((l) => l.notes));
 const alternates = [
   { lang: 'en' as const, path: courseRoute(course.key, 'en') },
@@ -98,7 +100,7 @@ const alternates = [
 >
   <main class="course-map" id="course-map" data-tone={course.tone} data-course-key={course.key}>
     <nav class="note-crumbs" aria-label="Breadcrumb">
-      <a href={withBase(notesIndexRoute(lang))}>{zh ? '筆記' : 'Notes'}</a>
+      <a href={withBase(notesIndexRoute(lang))}>{zh ? '學習資源' : 'Learning resources'}</a>
       <span class="note-crumb-sep" aria-hidden="true">/</span>
       <span>{course.title[lang]}</span>
     </nav>
@@ -106,7 +108,7 @@ const alternates = [
     <header class="course-head">
       <div class="course-head-copy">
         <ExplorationMark kind="learn" label="COURSE ATLAS" />
-        <h1>{course.title[lang]}</h1>
+        <h1>{guide?.title[lang] ?? course.title[lang]}</h1>
         <p class="course-desc">{course.description[lang]}</p>
         <div class="course-stats" data-read-count>
           <span>{readyUnitCount} {zh ? '個單元' : 'units'}</span>
@@ -114,7 +116,7 @@ const alternates = [
           <span aria-hidden="true">·</span>
           <span>{totalNotes} {zh ? '篇' : 'notes'}</span>
           <span aria-hidden="true">·</span>
-          <span>{zh ? '已讀' : 'Read'} <span data-read-count-out>0 / {totalNotes}</span></span>
+          <span>{zh ? '已瀏覽' : 'Opened'} <span data-read-count-out>0 / {totalNotes}</span></span>
           {latest && (
             <>
               <span aria-hidden="true">·</span>
@@ -128,8 +130,8 @@ const alternates = [
         </div>
       </div>
 
-      <aside class="course-continue" id="course-continue" hidden>
-        <span class="course-continue-kicker" data-continue-kicker>{zh ? '繼續閱讀' : 'Continue'}</span>
+      <aside class="course-continue" id="course-continue" hidden={!firstNote}>
+        <span class="course-continue-kicker" data-continue-kicker>{zh ? '從第一篇開始' : 'Start with the first note'}</span>
         <a class="course-continue-title" data-continue-link href={firstNote ? withBase(noteHref(firstNote)) : '#'}>
           <span class="course-continue-code" data-continue-code>{firstNote ? titles.codeOf(firstNote) : ''}</span>
           <span data-continue-title>{firstNote ? stripNoteCode(firstNote.data.title) : ''}</span>
@@ -137,8 +139,14 @@ const alternates = [
         <a class="course-continue-btn" data-continue-link href={firstNote ? withBase(noteHref(firstNote)) : '#'}>
           <span data-continue-btn>{zh ? '從這裡開始 →' : 'Start here →'}</span>
         </a>
+        <p class="course-resume-hint" data-continue-hint>{zh ? '依單元順序學習，工具教材可遇到時補讀。' : 'Follow the unit order; consult foundation notes as needed.'}</p>
+        <a class="course-following" data-course-next hidden></a>
       </aside>
     </header>
+    <nav class="course-unit-nav" aria-label={zh ? '學習順序與單元捷徑' : 'Learning order and unit shortcuts'}>
+      <p>{zh ? '學習順序：由上往下閱讀，也可直接選單元；規劃中的內容另有標示。' : 'Read the units in order, or jump to one. Planned units are marked separately.'}</p>
+      <ol>{lectures.map(lecture => <li><a href={`#${lectureAnchor(lecture.group)}`}><strong>{lecture.code}</strong><span>{lecture.name}</span>{!lecture.notes.length && <small>{zh ? '規劃中' : 'Planned'}</small>}</a></li>)}</ol>
+    </nav>
 
     <ol class="course-trail">
       {
@@ -168,18 +176,19 @@ const alternates = [
                 )}
                 <ol class="course-notes">
                   {lecture.notes.map((note) => (
-                    <li class="course-note" data-read-slug={note.data.slug}>
+                    <li class="course-note" data-read-slug={note.data.slug} data-note-lang={note.data.lang}>
                       <a href={withBase(noteHref(note))}>
                         <span class="course-note-code">{titles.codeOf(note)}</span>
-                        <span class="course-note-title">{stripNoteCode(note.data.title)}</span>
+                        <span class="course-note-title">{stripNoteCode(note.data.title)}{note.data.lang !== lang && <small class="navigation-language">{zh ? '（English）' : ' (Chinese)'}</small>}</span>
                         {isLab(note) && <span class="course-note-lab">LAB</span>}
+                        <span class="course-current-note" data-course-current hidden>{zh ? '上次讀到' : 'Last opened'}</span>
                       </a>
                     </li>
                   ))}
                 </ol>
                 {lecture.tools.length > 0 && (
-                  <div class="course-tools">
-                    <span class="course-tools-kicker">{zh ? '這個單元用到的工具' : 'Tools this unit uses'}</span>
+                  <details class="course-tools">
+                    <summary class="course-tools-kicker">{zh ? `需要時補讀：${lecture.tools.length} 篇工具教材` : `Foundation references: ${lecture.tools.length} notes`}</summary>
                     <div class="course-tools-chips">
                       {lecture.tools.map((tool) => (
                         <a class="tool-chip" data-tone={tool.tone} href={tool.href} title={tool.title}>
@@ -188,7 +197,7 @@ const alternates = [
                         </a>
                       ))}
                     </div>
-                  </div>
+                  </details>
                 )}
               </div>
             </details>
@@ -198,13 +207,14 @@ const alternates = [
     </ol>
 
     <p class="course-foot">
-      {zh ? '亮起來的是這台瀏覽器讀過的篇；這筆紀錄只留在你的裝置上。' : 'Lit notes are what this browser has read; the record stays on this device.'}
+      {zh ? '亮起來的是這台瀏覽器開啟過的篇，不代表已讀完；紀錄只留在你的裝置上。' : 'Lit notes have been opened in this browser, not necessarily completed. Your history stays on this device.'}
       <button type="button" class="course-clear" data-clear-reading>{zh ? '清除紀錄' : 'Clear'}</button>
     </p>
   </main>
 
   <script>
     import { clearReading, paintReadState, readLast } from '../lib/reading';
+    import { courseReadingPlan } from '../lib/readingPlan';
 
     function initCourseMap() {
       const root = document.getElementById('course-map');
@@ -216,11 +226,13 @@ const alternates = [
       // Open the unit that contains the last-read note (fallback: first unit with an unread note).
       const weeks = Array.from(root.querySelectorAll<HTMLElement>('.course-week'));
       const last = readLast();
-      let target: HTMLElement | undefined;
-      if (last && last.courseKey === courseKey) {
-        target = weeks.find((w) => w.querySelector(`[data-read-slug="${last.slug}"]`));
-      }
-      if (!target) target = weeks.find((w) => w.querySelector('.course-note') && !w.classList.contains('is-complete')) ?? weeks[0];
+      const all = Array.from(root.querySelectorAll<HTMLElement>('.course-note'));
+      const plan = courseReadingPlan(all.map(el => ({ slug: el.dataset.readSlug!, lang: el.dataset.noteLang! })), courseKey, last, seen);
+      const target = all[plan.index]?.closest<HTMLElement>('.course-week') ?? weeks[0];
+      all.forEach((item, index) => {
+        const marker = item.querySelector<HTMLElement>('[data-course-current]');
+        if (marker) marker.hidden = !(plan.resume && index === plan.index);
+      });
       if (!location.hash) {
         weeks.forEach((w) => {
           const d = w.querySelector<HTMLDetailsElement>('details');
@@ -232,44 +244,45 @@ const alternates = [
         if (d) d.open = true;
       }
       if (target) target.classList.add('is-current');
+      const revealUnit = (hash: string) => {
+        let id: string;
+        try { id = decodeURIComponent(hash.slice(1)); } catch { return; }
+        const unit = document.getElementById(id);
+        if (!unit || !root.contains(unit) || !unit.classList.contains('course-week')) return;
+        const details = unit.querySelector<HTMLDetailsElement>('details');
+        if (details) details.open = true;
+        root.querySelectorAll<HTMLAnchorElement>('.course-unit-nav a').forEach(link => {
+          if (link.hash === hash) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        });
+      };
+      root.querySelectorAll<HTMLAnchorElement>('.course-unit-nav a').forEach(link => link.addEventListener('click', () => revealUnit(link.hash)));
+      window.addEventListener('hashchange', () => revealUnit(location.hash));
+      if (location.hash) revealUnit(location.hash);
 
-      // Continue card: the next unread note after the last one read in this course.
       const card = document.getElementById('course-continue');
       if (card) {
-        const all = Array.from(root.querySelectorAll<HTMLElement>('.course-note'));
-        let nextEl: HTMLElement | undefined;
-        let kicker = zh ? '從這裡開始' : 'Start here';
-        let btn = zh ? '開始讀 →' : 'Start reading →';
-        if (last && last.courseKey === courseKey) {
-          const idx = all.findIndex((el) => el.dataset.readSlug === last.slug);
-          const after = all.slice(idx + 1).find((el) => !seen.has(el.dataset.readSlug ?? ''));
-          if (after) {
-            nextEl = after;
-            kicker = zh ? '接著讀' : 'Up next';
-            btn = zh ? '接著讀 →' : 'Continue →';
-          } else if (idx >= 0) {
-            nextEl = all[idx];
-            kicker = zh ? '上次讀到' : 'Last read';
-            btn = zh ? '再讀一次 →' : 'Read again →';
+        const item = all[plan.index];
+        const link = item?.querySelector<HTMLAnchorElement>('a');
+        if (link) {
+          const href = new URL(link.href);
+          if (plan.resume) { href.searchParams.set('resume', '1'); if (last?.heading) href.hash = last.heading; }
+          card.querySelectorAll<HTMLAnchorElement>('[data-continue-link]').forEach(a => { a.href = href.href; });
+          const set = (selector: string, value: string) => { const el = card.querySelector(selector); if (el) el.textContent = value; };
+          set('[data-continue-code]', item.querySelector('.course-note-code')?.textContent ?? '');
+          set('[data-continue-title]', item.querySelector('.course-note-title')?.textContent ?? '');
+          set('[data-continue-kicker]', plan.resume ? (zh ? '上次讀到這裡' : 'Where you left off') : (zh ? '從這裡開始' : 'Start here'));
+          set('[data-continue-btn]', plan.resume ? (zh ? '繼續本篇' : 'Resume this note') : (zh ? '開始學習' : 'Start learning'));
+          set('[data-continue-hint]', plan.resume ? (zh ? '回到本篇上次的章節；下一篇另外列在下方。' : 'Return to your saved section. The following note is linked below.') : (zh ? '依單元順序學習，工具教材可遇到時補讀。' : 'Follow the unit order; consult foundation notes as needed.'));
+          const nextLink = card.querySelector<HTMLAnchorElement>('[data-course-next]');
+          const next = all[plan.nextIndex]?.querySelector<HTMLAnchorElement>('a');
+          if (nextLink && next) {
+            const following = all[plan.nextIndex];
+            const label = ['.course-note-code', '.course-note-title'].map(selector => following.querySelector(selector)?.textContent?.trim()).filter(Boolean).join(' ');
+            nextLink.href = next.href;
+            nextLink.textContent = `${zh ? '下一篇：' : 'Next: '}${label}`;
+            nextLink.hidden = false;
           }
-        } else {
-          nextEl = all.find((el) => !seen.has(el.dataset.readSlug ?? '')) ?? all[0];
-        }
-        if (nextEl) {
-          const a = nextEl.querySelector<HTMLAnchorElement>('a');
-          const code = nextEl.querySelector('.course-note-code')?.textContent ?? '';
-          const title = nextEl.querySelector('.course-note-title')?.textContent ?? '';
-          card.querySelectorAll<HTMLAnchorElement>('[data-continue-link]').forEach((l) => {
-            if (a) l.href = a.href;
-          });
-          const set = (sel: string, text: string) => {
-            const el = card.querySelector<HTMLElement>(sel);
-            if (el) el.textContent = text;
-          };
-          set('[data-continue-code]', code);
-          set('[data-continue-title]', title);
-          set('[data-continue-kicker]', kicker);
-          set('[data-continue-btn]', btn);
           card.hidden = false;
         }
       }

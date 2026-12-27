@@ -1303,6 +1303,19 @@ export function notesForListingLang(notes: NoteEntry[], lang: Lang): NoteEntry[]
   return sortNotes(selected);
 }
 
+/** Navigation must never point at a translation placeholder or skip its original lesson. */
+export function readableNotesForLang(notes: NoteEntry[], lang: Lang): NoteEntry[] {
+  const available = notes.filter(isPublishedNote).filter(note => note.data.status !== 'missing');
+  return notesForListingLang(notes, lang).map(note => note.data.status !== 'missing' ? note
+    : available.find(original => original.data.slug === note.data.slug))
+    .filter((note): note is NoteEntry => Boolean(note));
+}
+
+export function courseReadingNotes(notes: NoteEntry[], course: CourseDef, lang: Lang): NoteEntry[] {
+  const readable = readableNotesForLang(notes, lang);
+  return course.lectures.flatMap(lecture => readable.filter(note => note.data.group === lecture.group));
+}
+
 export function findNote(notes: NoteEntry[], slug: string, lang: Lang): NoteEntry | undefined {
   return notes.find((note) => note.data.slug === slug && note.data.lang === lang);
 }
