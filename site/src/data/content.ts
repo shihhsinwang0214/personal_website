@@ -224,13 +224,13 @@ export const publications: PublicationGroup[] = [
     items: [
       {
         title: 'Enhancing Parallel Tempering for Test-Time Steering in Masked Diffusion Models',
-        authors: '<a href="https://openreview.net/profile?id=~Po-Yi_Lu1" target="_blank" rel="noopener">Po-Yi Lu</a>, <a href="https://openreview.net/profile?id=~Zhi_Rui_Tam1" target="_blank" rel="noopener">Zhi Rui Tam</a>, <a href="https://openreview.net/profile?id=~Hsuan-Tien_Lin1" target="_blank" rel="noopener">Hsuan-Tien Lin</a>, <a href="https://openreview.net/profile?id=~Shih-Hsin_Wang1" target="_blank" rel="noopener"><span class="me">Shih-Hsin Wang</span></a>',
+        authors: 'Lu, P. Y., Tam, Z. R., Lin, H. T., <span class="me">Wang, S. H.</span>',
         venue: 'ICLR 2027',
         note: 'Full conference version of our ICML 2026 GenBio spotlight paper.',
         links: [{ label: '[Workshop version · Spotlight]', href: 'https://openreview.net/pdf?id=RdCA2rtWXR' }],
         bibtex: `@inproceedings{lu2027enhancing,
   title={Enhancing Parallel Tempering for Test-Time Steering in Masked Diffusion Models},
-  author={Lu, Po-Yi and Tam, Zhi Rui and Lin, Hsuan-Tien and Wang, Shih-Hsin},
+  author={Lu, P. Y. and Tam, Z. R. and Lin, H. T. and Wang, S. H.},
   booktitle={International Conference on Learning Representations (ICLR)},
   year={2027}
 }`,
