@@ -11,7 +11,7 @@ const entries = [
     description: { zh: '以幾何次級結構 motifs，探索多尺度的蛋白質圖學習。', en: 'Explore multiscale protein graph learning with geometric secondary structural motifs.' } },
   { kind: 'flow', title: 'Improving Flow Matching by Aligning Flow Divergence',
     question: { zh: '對齊 flow divergence，能改善 Flow Matching 嗎？', en: 'What if flow matching also aligns flow divergence?' },
-    description: { zh: '同時對齊 velocity field 與 flow divergence，改善 Flow Matching 的生成品質。', en: 'Bring flow-divergence alignment into the flow-matching learning problem.' } },
+    description: { zh: '同時對齊 velocity field 與他的 divergence，改善 Flow Matching 的生成品質。', en: 'Bring flow-divergence alignment into the flow-matching learning problem.' } },
   { kind: 'tempering', title: 'Enhancing Parallel Tempering for Test-Time Steering in Masked Diffusion Models',
     question: { zh: '如何讓 Masked Diffusion 的生成更符合需求？', en: 'How can we better steer masked diffusion at test time?' },
     description: { zh: '以 Parallel Tempering 探索生成時的引導；這是先前 workshop 論文的正式會議版本。', en: 'Explore test-time steering with parallel tempering, in the full conference version of our earlier workshop paper.' } },
