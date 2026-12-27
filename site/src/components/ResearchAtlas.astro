@@ -1,23 +1,45 @@
 ---
 import { Image } from 'astro:assets';
 import PixelIcon from './PixelIcon.astro';
+import { withBase } from '../lib/url';
+import { publications } from '../data/content';
 import noise from '../assets/navigation/atlas-research-candidates/01-noise-to-structure-v1.png';
 import geometry from '../assets/navigation/atlas-research-candidates/02-geometric-compass-v1.png';
 import steering from '../assets/navigation/atlas-research-candidates/06-generative-steering-v1.png';
 interface Props { lang: 'en' | 'zh' }
 const { lang } = Astro.props;
 const zh = lang === 'zh';
+const papers = publications.flatMap(group => group.items);
+const paper = (title: string) => {
+  const match = papers.find(item => item.title === title);
+  if (!match?.url) throw new Error(`Atlas paper link missing: ${title}`);
+  return match;
+};
 const slides = [
-  { image: noise, title: zh ? '雜訊到結構' : 'Noise to structure' },
-  { image: geometry, title: zh ? '幾何結構羅盤' : 'Geometry & symmetry' },
-  { image: steering, title: zh ? '生成與方向引導' : 'Generative steering' },
+  { image: noise, title: zh ? '雜訊到結構' : 'Noise to structure',
+    question: zh ? '如何把雜訊，變成多樣而合理的資料？' : 'How can noise become diverse, plausible data?',
+    paper: paper('RMFlow: Refined Mean Flow by a Noise-Injection Step for Multimodal Generation'), label: 'RMFlow · ICLR 2026',
+    note: 'notes/course/diffusion-models-applications', lesson: zh ? '讀教材：擴散模型與 Flow Matching' : 'Learn: diffusion models & Flow Matching' },
+  { image: geometry, title: zh ? '幾何與對稱性' : 'Geometry & symmetry',
+    question: zh ? '旋轉同一個物體，模型應該如何回應？' : 'How should a model respond when an object rotates?',
+    paper: paper('Rethinking the Benefits of Steerable Features in 3D Equivariant Graph Neural Networks'), label: 'Steerable features · ICLR 2024',
+    note: 'notes/course/geometric-deep-learning', lesson: zh ? '讀教材：幾何深度學習' : 'Learn: geometric deep learning' },
+  { image: steering, title: zh ? '生成時的引導' : 'Test-time steering',
+    question: zh ? '不重新訓練，能讓生成結果更符合需求嗎？' : 'Can we steer generation without retraining the model?',
+    paper: paper('Test-Time Guidance for Flow-Based Generative Models via Parallel Tempering on Source Distributions'), label: 'Parallel tempering · ICML 2026',
+    note: 'notes/dma-w10-0-test-time-steering', lesson: zh ? '讀教材：生成時的引導' : 'Learn: test-time steering' },
 ];
 ---
 <section class="hero-atlas" data-research-atlas data-lang={lang} role="group" aria-roledescription={zh ? '輪播' : 'carousel'} aria-label={zh ? 'Research Atlas 研究主題圖集' : 'Research Atlas illustrations'} data-pagefind-ignore>
   <div class="atlas-frame" aria-live="off">
     {slides.map((slide, i) => (
-      <div class:list={['atlas-slide', { 'is-active': i === 0 }]} data-atlas-slide data-title={slide.title} role="group" aria-roledescription={zh ? '圖像' : 'slide'} aria-label={`${i + 1} / ${slides.length} · ${slide.title}`} aria-hidden={i !== 0}>
-        <Image src={slide.image} alt="" width={360} widths={[160, 320, 540, 720]} sizes="(max-width: 600px) 132px, (max-width: 859px) 200px, 280px" format="webp" quality={85} loading="eager" fetchpriority={i === 0 ? 'high' : 'low'} decoding="async" />
+      <div class:list={['atlas-slide', { 'is-active': i === 0 }]} data-atlas-slide data-title={slide.title} role="group" aria-roledescription={zh ? '圖像' : 'slide'} aria-label={`${i + 1} / ${slides.length} · ${slide.title}`} aria-hidden={i !== 0} inert={i !== 0}>
+        <Image src={slide.image} alt="" width={360} widths={[160, 320, 540, 720]} sizes="(max-width: 600px) 180px, 240px" format="webp" quality={85} loading="eager" fetchpriority={i === 0 ? 'high' : 'low'} decoding="async" />
+        <div class="atlas-context">
+          <h2>{slide.question}</h2>
+          <a href={slide.paper.url} title={slide.paper.title}>{zh ? '研究：' : 'Research: '}{slide.label}</a>
+          <a href={withBase(`${zh ? 'zh/' : ''}${slide.note}`)}>{slide.lesson}</a>
+        </div>
       </div>
     ))}
   </div>

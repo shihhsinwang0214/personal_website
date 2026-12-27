@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import ResearchAtlas from './ResearchAtlas.astro';
+import { recruitmentStatus, recruitingTag } from '../lib/handbook';
 import NavigationIcon from './NavigationIcon.astro';
 import PixelIcon from './PixelIcon.astro';
 import ReadingResume from './ReadingResume.astro';
@@ -41,7 +42,7 @@ const recentNews = news.slice(0, 4);
 
 <main class="home home--scholar">
   <section class="hero">
-    <div class="hero-opening">
+    <div class="home-entry">
     <div class="hero-copy">
     <div class="field-heading" aria-hidden="true">
       <PixelIcon name="network" size={22} />
@@ -55,8 +56,7 @@ const recentNews = news.slice(0, 4);
       ? '研究幾何深度學習、生成模型與 AI for Science，將直覺轉化為有理論基礎、可靠且高效的工具。'
       : 'I work on geometric deep learning, generative models and AI for Science, turning intuition into principled and practical tools.'}</p>
     </div>
-    <ResearchAtlas lang={lang} />
-    </div>
+    <div class="home-pathways">
     <div class="path-selection-label">
       <span>{lang === 'zh' ? '選一條路線，開始探索' : 'Choose a path to explore'}</span>
       <span aria-hidden="true">SELECT A PATH</span>
@@ -68,7 +68,7 @@ const recentNews = news.slice(0, 4);
         <NavigationIcon kind="learn" class="visitor-path-image" animate />
         <span class="visitor-path-kicker">{lang === 'zh' ? '想學習' : 'Learn'}</span>
         <strong>{lang === 'zh' ? '學習資源' : 'Learning resources'} <PixelIcon name="right" size={14} /></strong>
-        <span class="visitor-path-desc">{lang === 'zh' ? '找課程、補基礎、探索主題，或練習研究寫作。' : 'Find courses, build foundations, explore topics or practice research writing.'}</span>
+        <span class="visitor-path-desc">{lang === 'zh' ? '擴散模型、幾何深度學習與數學基礎。' : 'Diffusion models, geometry & math.'}</span>
       </a>
       <a href={withBase(lang === 'zh' ? 'zh/dojo' : 'dojo')}>
         <span class="visitor-path-cursor" aria-hidden="true">▸</span>
@@ -76,7 +76,7 @@ const recentNews = news.slice(0, 4);
         <NavigationIcon kind="practice" class="visitor-path-image" animate />
         <span class="visitor-path-kicker">{lang === 'zh' ? '想邊想邊學' : 'Learn through questions'}</span>
         <strong>{lang === 'zh' ? '互動學習' : 'Interactive learning'} <PixelIcon name="right" size={14} /></strong>
-        <span class="visitor-path-desc">{lang === 'zh' ? '從情境與問題開始，選擇做法、比較理由。' : 'Explore situations, choose an approach and compare the reasoning.'}</span>
+        <span class="visitor-path-desc">{lang === 'zh' ? '生成引導情境題，先選擇、再看解釋，不計分。' : 'Steering scenarios. No scores.'}</span>
       </a>
       <a href={withBase(lang === 'zh' ? 'zh/publications' : 'publications')}>
         <span class="visitor-path-cursor" aria-hidden="true">▸</span>
@@ -84,7 +84,7 @@ const recentNews = news.slice(0, 4);
         <NavigationIcon kind="research" class="visitor-path-image" animate />
         <span class="visitor-path-kicker">{lang === 'zh' ? '想了解研究' : 'Explore the research'}</span>
         <strong>{lang === 'zh' ? '研究著作' : 'Publications'} <PixelIcon name="right" size={14} /></strong>
-        <span class="visitor-path-desc">{lang === 'zh' ? '查看論文、研究主題與相關資源。' : 'Find papers, research topics and resources.'}</span>
+        <span class="visitor-path-desc">{lang === 'zh' ? '生成模型、幾何與對稱性、AI for Science。' : 'Generative models, geometry & AI for Science.'}</span>
       </a>
       <a href={withBase(lang === 'zh' ? 'zh/handbook' : 'handbook')}>
         <span class="visitor-path-cursor" aria-hidden="true">▸</span>
@@ -92,9 +92,24 @@ const recentNews = news.slice(0, 4);
         <NavigationIcon kind="lab" class="visitor-path-image" animate />
         <span class="visitor-path-kicker">{lang === 'zh' ? '想認識或加入團隊' : 'Meet or join the team'}</span>
         <strong>{lang === 'zh' ? '研究室與招募' : 'Lab & recruitment'} <PixelIcon name="right" size={14} /></strong>
-        <span class="visitor-path-desc">{lang === 'zh' ? '認識成員、研究方式與目前招募資訊。' : 'Meet the members and learn about research and recruitment.'}</span>
+        <span class="visitor-path-desc"><span class="home-recruitment-tag">{recruitingTag[lang]}</span> <span class="home-recruitment-full">{recruitmentStatus[lang]}</span><span class="home-recruitment-compact">{lang === 'zh' ? '認識成員與申請方式。' : 'Meet the team & apply.'}</span></span>
       </a>
     </nav>
+    </div>
+    <div class="home-actions">
+    <ReadingResume lang={lang} notes={allNotes} />
+    <section class="home-starts" aria-labelledby="home-starts-title">
+      <h2 id="home-starts-title">{lang === 'zh' ? '選好方向，直接開始' : 'A starting point for you'}</h2>
+      <div class="home-start-links">
+        <a href={withBase(courseRoute('diffusion-models-applications', lang))}><span>{lang === 'zh' ? '跟著課程學' : 'Follow a course'}</span><strong>{lang === 'zh' ? '擴散模型與 Flow Matching' : 'Diffusion models & Flow Matching'}</strong></a>
+        <a href={withBase(courseRoute('mathematical-foundations', lang))}><span>{lang === 'zh' ? '先補基礎' : 'Build foundations'}</span><strong>{lang === 'zh' ? '數學基礎' : 'Mathematical foundations'}</strong></a>
+        <a href={withBase(lang === 'zh' ? 'zh/dojo/test-time-steering' : 'dojo/test-time-steering')}><span>{lang === 'zh' ? '情境互動 · 約 55 分鐘' : 'Interactive scenario · about 55 min'}</span><strong>{lang === 'zh' ? '現在才說要戴紅帽的狗，來得及嗎？' : 'The model is trained. Can we ask for a dog in a red hat?'}</strong></a>
+        <a href={withBase(lang === 'zh' ? 'zh/handbook/join' : 'handbook/join')}><span>{lang === 'zh' ? '想加入研究室' : 'Join the lab'}</span><strong>{lang === 'zh' ? '查看申請方式與期待' : 'Application steps & expectations'}</strong></a>
+      </div>
+    </section>
+    </div>
+    <ResearchAtlas lang={lang} />
+    </div>
     <div class="hero-links">
       <a href={profile.contact.scholar} target="_blank" rel="noopener">Google Scholar</a>
       <a href={profile.contact.github} target="_blank" rel="noopener">GitHub</a>
@@ -116,7 +131,6 @@ const recentNews = news.slice(0, 4);
       </a>
     </div>
     <div class="writing-list" id="home-notes">
-      <ReadingResume lang={lang} notes={allNotes} />
       {
         homeBlocks.map((section) => (
           <section class="writing-category" aria-labelledby={`writing-${section.tier}`}>

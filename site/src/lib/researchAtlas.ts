@@ -38,6 +38,7 @@ export function initResearchAtlas(root: HTMLElement) {
     slides.forEach((slide, i) => {
       slide.classList.toggle('is-active', i === current);
       slide.setAttribute('aria-hidden', String(i !== current));
+      slide.inert = i !== current;
     });
     const title = slides[current].dataset.title!;
     caption!.textContent = title;
