@@ -1,0 +1,28 @@
+# Research figure collages
+
+These images use the author's original conference- and workshop-paper figures,
+not generated scientific drawings. Plot values, graph vertices, edges and labels are
+preserved. Crops, placements, PDF page numbers, public sources and source SHA-256
+checksums are recorded in `crops.json` and `sources.json`.
+
+- `rigidity-paper-collage.png`: ICLR 2025 Oral paper, Figures 1(a–c) and 3.
+- `protein-paper-collage.png`: NeurIPS 2025 paper, Figure 4. The original three panels
+  are rearranged. The two apricot arrows are new layout guides.
+- `flow-paper-collage.png`: ICML 2025 paper, Figures 3 and 4. Original probability-path
+  surfaces and checkerboard samples are composed together. FM/FDM headers are new
+  identification labels; the original sample captions are preserved.
+
+- `tempering-paper-collage.png`: ICML 2026 GenBio workshop paper, Figures 1 and 2.
+  This is explicitly credited as the earlier workshop version, not the ICLR 2027 paper.
+
+Reproduce from repository root:
+
+```sh
+python3 -m pip install pymupdf
+python3 site/scripts/build-research-figure-art.py
+```
+
+Download the source PDFs to the ignored `output/research-paper-art/sources/`
+paths listed in the recipe first. The two OpenReview PDFs may need to be downloaded in a browser first.
+The script uses PDF clipping and placement, then rasterizes at 1600×1000; it does not
+redraw or synthesize paper content. Astro creates responsive WebP versions for the site.
