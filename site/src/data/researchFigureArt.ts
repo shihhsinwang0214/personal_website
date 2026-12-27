@@ -1,4 +1,5 @@
 import type { ImageMetadata } from 'astro';
+import { withBase } from '../lib/url';
 import rigidity from '../assets/research-highlights/rigidity-paper-collage.png';
 import protein from '../assets/research-highlights/protein-paper-collage.png';
 import flow from '../assets/research-highlights/flow-paper-collage.png';
@@ -14,9 +15,9 @@ interface FigureArt {
 export const researchFigureArt: Record<string, FigureArt> = {
   rigidity: {
     image: rigidity,
-    source: 'https://openreview.net/pdf?id=OIvg3MqWX2#page=2',
-    alt: { zh: 'SCHull 論文原圖拼版：蛋白質、radial cutoff 圖與 SCHull 圖的對照，以及圖建構流程。', en: 'Cropped SCHull paper figures comparing the protein, radial cutoff graph and SCHull graph, with the construction process.' },
-    caption: { zh: '論文 Fig. 1(a–c)、3 原圖裁切拼版：圖表示對照與 SCHull 建構。', en: 'Cropped and composed from paper Figures 1(a–c) and 3: graph representations and SCHull construction.' },
+    source: withBase('assets/ICLR25/ICLR_2025_oral_poster.pdf') + '#page=1',
+    alt: { zh: '上排為論文中的蛋白質、radial cutoff 圖與 SCHull 圖對照；下排使用海報原圖，由左至右呈現點雲、球面投影、球面凸包與 SCHull 圖。', en: 'Top: paper panels comparing the protein, radial cutoff graph and SCHull graph. Bottom: original poster diagrams arranged left to right as point cloud, sphere projection, spherical convex hull and SCHull graph.' },
+    caption: { zh: '上排：論文 Fig. 1(a–c)；下排：ICLR 2025 Oral poster 的建構流程，橫向重排。', en: 'Top: paper Figure 1(a–c). Bottom: construction diagrams from the ICLR 2025 Oral poster, rearranged left to right.' },
   },
   protein: {
     image: protein,

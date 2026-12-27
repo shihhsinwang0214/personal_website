@@ -5,7 +5,10 @@ not generated scientific drawings. Plot values, graph vertices, edges and labels
 preserved. Crops, placements, PDF page numbers, public sources and source SHA-256
 checksums are recorded in `crops.json` and `sources.json`.
 
-- `rigidity-paper-collage.png`: ICLR 2025 Oral paper, Figures 1(a–c) and 3.
+- `rigidity-paper-collage.png`: top row from ICLR 2025 Oral paper, Figure 1(a–c).
+  Bottom row uses the four original construction diagrams from the linked Oral
+  poster (`site/public/assets/ICLR25/ICLR_2025_oral_poster.pdf`), rearranged left to
+  right. Apricot arrows and Step 1–3 labels are new layout guides.
 - `protein-paper-collage.png`: NeurIPS 2025 paper, Figure 4. The original three panels
   are rearranged. The two apricot arrows are new layout guides.
 - `flow-paper-collage.png`: ICML 2025 paper, Figures 3 and 4. Original probability-path
