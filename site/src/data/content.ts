@@ -248,6 +248,7 @@ export const publications: PublicationGroup[] = [
       },
       {
         title: 'Test-Time Sequential Steering of Diffusion Models via Preconditioned Crank-Nicolson',
+        url: 'https://openreview.net/pdf?id=N7zXHlKXnl',
         authors: 'Keller, J. A., Transue, T., Li, Q., <span class="me">Wang, S. H.</span>, Wang, B.',
         venue: 'NeurIPS 2026',
         bibtex: `@inproceedings{keller2026pcn,

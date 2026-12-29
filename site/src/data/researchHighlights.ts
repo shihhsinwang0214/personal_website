@@ -19,10 +19,37 @@ const entries = [
     question: { zh: '模型會生成，為什麼還是找不到想要的結果？', en: 'A model can generate. Can it find what you actually need?' },
     problem: { zh: '產生合理的蛋白質或 DNA，只是第一步；我們還希望它符合指定目標。現有 test-time steering 可能卡在次佳結果，或需要大量 sampling 才能找到更好的候選。', en: 'Generating plausible proteins or DNA is only a start: candidates must also meet a specific objective. Existing test-time steering can get stuck in suboptimal outcomes or require a large sampling budget.' },
     description: { zh: '以 Parallel Tempering 在不同 temperature 之間交換 samples，幫助 Masked Diffusion Models 探索更多可能，更有效地尋找符合目標的結果。', en: 'Parallel Tempering exchanges samples across temperatures, helping Masked Diffusion Models explore more possibilities and search for candidates that better meet the objective.' } },
+  { kind: "pcn", title: "Test-Time Sequential Steering of Diffusion Models via Preconditioned Crank-Nicolson",
+    question: {"zh": "引導生成時，為什麼好結果總是長得差不多？", "en": "Why can steering collapse many good answers into just one?"},
+    problem: {"zh": "目標可能有多種好答案，但現有 steering 方法可能只找到其中一種，或需要 reward gradient 才能調整生成。", "en": "A reward can have several good solutions, yet existing steering methods may collapse to one mode or require reward gradients."},
+    description: {"zh": "在 diffusion 的 reverse transitions 中加入 pCN sampling，再結合 Parallel Tempering 探索不同 modes，讓結果符合目標，也保留多樣性。", "en": "We steer diffusion reverse transitions using pCN sampling and extend it with parallel tempering to explore multiple high-reward modes, with or without reward gradients."} },
+  { kind: "spt", title: "Test-Time Guidance for Flow-Based Generative Models via Parallel Tempering on Source Distributions",
+    question: {"zh": "目標無法微分，還能引導模型生成嗎？", "en": "Can generation be guided when the objective has no gradient?"},
+    problem: {"zh": "指定目標不一定能提供 gradient。現有 guidance 也可能卡在複雜的搜尋空間，難以找到不同的高 reward 結果。", "en": "A reward may not provide gradients, and complex search landscapes can trap existing guidance methods away from other high-reward outcomes."},
+    description: {"zh": "Source Parallel Tempering（SPT）把搜尋移到 source space，結合局部探索與 Parallel Tempering，在不依賴 reward gradient 的情況下尋找符合目標的結果。", "en": "Source Parallel Tempering searches in source space, combining local exploration and parallel tempering without requiring reward gradients."} },
+  { kind: "rmflow", title: "RMFlow: Refined Mean Flow by a Noise-Injection Step for Multimodal Generation",
+    question: {"zh": "只生成一步很快，但品質能跟得上嗎？", "en": "Can one-step generation deliver the quality we need?"},
+    problem: {"zh": "MeanFlow 能以一次模型計算完成生成，但只用 1-NFE 時，生成分布與資料仍可能有明顯落差。", "en": "MeanFlow can generate with a single model evaluation, yet 1-NFE samples can still differ substantially from the data distribution."},
+    description: {"zh": "RMFlow 在一次 MeanFlow transport 後加入 noise-injection refinement，並調整訓練目標，在維持 1-NFE 的同時改善生成品質。", "en": "RMFlow follows one MeanFlow transport with noise-injection refinement and a revised training objective, improving generation while retaining 1-NFE."} },
+  { kind: "frame", title: "An Explicit Frame Construction for Normalizing 3D Point Clouds",
+    question: {"zh": "同一個形狀轉個方向，模型就不認得了？", "en": "Does rotating the same shape confuse the model?"},
+    problem: {"zh": "3D point clouds 通常沒有固定朝向。現有 normalization 方法可能在特定或對稱形狀上失效，或需要大量資料學習如何對齊。", "en": "3D point clouds often lack a shared orientation. Existing normalization methods can fail on particular or symmetric inputs, or require substantial training data."},
+    description: {"zh": "直接構造 reference frame，將不同朝向的 point clouds 正規化，讓後續模型能專注學習形狀本身，並提供理論保證。", "en": "We explicitly construct reference frames to normalize point clouds, with theoretical guarantees and compatibility with downstream learning frameworks."} },
+  { kind: "steerable", title: "Rethinking the Benefits of Steerable Features in 3D Equivariant Graph Neural Networks",
+    question: {"zh": "模型的幾何特徵越高階，就一定越有用嗎？", "en": "Do higher-order geometric features always help?"},
+    problem: {"zh": "Equivariant GNNs 常使用不同 type 的 steerable features。但表現提升究竟來自更高的 type，還是只是 feature dimension 增加？", "en": "Equivariant GNNs use steerable features of different types. Do gains come from a higher feature type, or from increasing feature dimension?"},
+    description: {"zh": "結合理論分析與實驗，拆開 feature type 與 dimension 的影響，釐清固定 dimension 時提高 type 的效益，以及局部 invariant features 的限制。", "en": "Theory and experiments separate feature type from dimension, examining the benefits of higher types at fixed dimension and the limitations of local invariant features."} },
 ];
 
 export const researchHighlights = entries.map(entry => {
   const paper = papers.find(paper => paper.title === entry.title);
   if (!paper) throw new Error(`Missing research highlight: ${entry.title}`);
-  return { ...entry, paper };
+  return { ...entry, paper, conference: paper.venue.match(/^(ICLR|ICML|NeurIPS)/)![0] };
 });
+
+// Fail the build if a main-conference publication is omitted or counted twice.
+const mainConferencePapers = papers.filter(p => /^(ICLR|ICML|NeurIPS) \d{4}(?: \[[^\]]+\])?$/.test(p.venue));
+const highlightTitles = new Set(researchHighlights.map(h => h.paper.title));
+if (highlightTitles.size !== researchHighlights.length || mainConferencePapers.length !== researchHighlights.length || mainConferencePapers.some(p => !highlightTitles.has(p.title))) {
+  throw new Error('Research highlights must cover every ICLR, ICML and NeurIPS main-conference publication exactly once.');
+}

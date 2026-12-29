@@ -29,3 +29,11 @@ Download the source PDFs to the ignored `output/research-paper-art/sources/`
 paths listed in the recipe first. The two OpenReview PDFs may need to be downloaded in a browser first.
 The script uses PDF clipping and placement, then rasterizes at 1600×1000; it does not
 redraw or synthesize paper content. Astro creates responsive WebP versions for the site.
+
+Additional main-conference figures:
+- RMFlow: ICLR 2026 Figures 2 and 3.
+- Frame construction: ICML 2024 Figure 1, rows rearranged into 2×2.
+- Source Parallel Tempering: ICML 2026 Figure 1, panels rearranged.
+- Steerable features: ICLR 2024 Figures 1 and 2.
+
+- pCN sequential steering: NeurIPS 2026 Figure 1, from the PDF supplied by the author.

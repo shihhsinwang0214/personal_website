@@ -1,9 +1,15 @@
+import pcn from '../assets/research-highlights/pcn-paper-collage.png';
 import type { ImageMetadata } from 'astro';
 import { withBase } from '../lib/url';
 import rigidity from '../assets/research-highlights/rigidity-paper-collage.png';
 import protein from '../assets/research-highlights/protein-paper-collage.png';
 import flow from '../assets/research-highlights/flow-paper-collage.png';
 import tempering from '../assets/research-highlights/tempering-paper-collage.png';
+
+import rmflow from '../assets/research-highlights/rmflow-paper-collage.png';
+import frame from '../assets/research-highlights/frame-paper-collage.png';
+import spt from '../assets/research-highlights/spt-paper-collage.png';
+import steerable from '../assets/research-highlights/steerable-paper-collage.png';
 
 interface FigureArt {
   image: ImageMetadata;
@@ -13,6 +19,12 @@ interface FigureArt {
 }
 
 export const researchFigureArt: Record<string, FigureArt> = {
+  pcn: { image: pcn, source: 'https://openreview.net/pdf?id=N7zXHlKXnl#page=1', alt: { zh: '論文原圖對照 FK Steering 集中在單一 mode 與 RpCN 找到多個 modes 的結果。', en: 'Original paper comparison of FK Steering collapsing to one mode and RpCN recovering multiple modes.' }, caption: { zh: '論文 Fig. 1 原圖：Gaussian 到 multimodal target 的 transport 範例。', en: 'Original Figure 1: transport from a Gaussian to a multimodal target.' } },
+  rmflow: { image: rmflow, source: "https://proceedings.iclr.cc/paper_files/paper/2026/file/7b8c48c00dd5e3090ba0976e297fae5c-Paper-Conference.pdf", alt: {"zh": "RMFlow 論文原圖：MeanFlow 與 RMFlow 的分子生成對照，以及 transport 後的 noise-injection refinement。", "en": "RMFlow paper figures comparing molecular samples and showing transport followed by noise-injection refinement."}, caption: {"zh": "論文 Fig. 2、3 原圖拼版；保留原始對照與標籤。", "en": "Composed from paper Figures 2 and 3 with original comparisons and labels."} },
+  frame: { image: frame, source: "https://raw.githubusercontent.com/mlresearch/v235/main/assets/baker24a/baker24a.pdf", alt: {"zh": "論文中的 NH3 旋轉輸入及 PCA、learning-based、本文 normalization 結果。", "en": "Paper panels showing rotated NH3 inputs and PCA, learned and proposed normalization."}, caption: {"zh": "論文 Fig. 1 四列原圖改排為 2×2，依序為輸入、PCA、learning-based 與本文方法。", "en": "Figure 1 rows rearranged into a 2×2 layout: input, PCA, learned and proposed normalization."} },
+  spt: { image: spt, source: "https://raw.githubusercontent.com/mlresearch/v306/main/assets/wang26da/wang26da.pdf", alt: {"zh": "論文中 FK Steering 與 SPT 的尖峰分布取樣對照，以及 Wasserstein distance 結果。", "en": "Paper comparison of FK Steering and SPT on a sharp distribution, with Wasserstein distance results."}, caption: {"zh": "論文 Fig. 1 原圖重排：一維尖峰分布的 sampling 範例與距離比較。", "en": "Rearranged Figure 1: a one-dimensional sharp-distribution sampling example and distance comparison."} },
+  steerable: { image: steerable, source: "https://proceedings.iclr.cc/paper_files/paper/2024/file/d74d002a9154b4cc433a234feb27c5f4-Paper-Conference.pdf", alt: {"zh": "論文中的 k-hop 局部結構反例與固定 feature dimension 的 feature type 實驗曲線。", "en": "Paper figures showing a k-hop graph example and feature-type experiments at fixed feature dimension."}, caption: {"zh": "論文 Fig. 1、2 原圖拼版：局部結構反例與 feature type 的實驗分析。", "en": "Composed from paper Figures 1 and 2: a local-structure example and feature-type experiments."} },
+
   rigidity: {
     image: rigidity,
     source: withBase('assets/ICLR25/ICLR_2025_oral_poster.pdf') + '#page=1',
