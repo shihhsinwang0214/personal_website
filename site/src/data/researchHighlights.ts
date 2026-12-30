@@ -43,10 +43,10 @@ const entries = [
 
 
 export const researchTopics = [
-  { id: 'geometry', label: 'Geometric Deep Learning' },
-  { id: 'flow', label: 'Flow Matching' },
-  { id: 'fewstep', label: 'Single-step / Few-step Generation' },
-  { id: 'steering', label: 'Test-time Steering' },
+  { id: 'geometry', label: 'Geometric Deep Learning', guide: { zh: '如何讓模型理解 3D 結構、旋轉與分子中的關係？', en: 'How can models understand 3D structure, rotations and molecular relationships?' } },
+  { id: 'flow', label: 'Flow Matching', guide: { zh: '如何讓學到的 velocity field 帶出更準確的生成分布？', en: 'How can learned velocity fields produce more accurate distributions?' } },
+  { id: 'fewstep', label: 'Single-step / Few-step Generation', guide: { zh: '如何減少 sampling steps，同時維持生成品質？', en: 'How can we reduce sampling steps while preserving sample quality?' } },
+  { id: 'steering', label: 'Test-time Steering', guide: { zh: '模型訓練好後，如何讓生成結果符合指定目標？', en: 'After training, how can generation be guided toward a desired objective?' } },
 ];
 const topicByKind: Record<string, string> = {"rigidity": "geometry", "protein": "geometry", "frame": "geometry", "steerable": "geometry", "flow": "flow", "rmflow": "fewstep", "tempering": "steering", "pcn": "steering", "spt": "steering"};
 const previews: Record<string, { problem: { zh: string; en: string }; contribution: { zh: string; en: string } }> = {

@@ -11,22 +11,37 @@ const conferences = ['ICLR', 'ICML', 'NeurIPS'];
 <section class="home-section research-highlights" data-research-highlights data-lang={lang} aria-labelledby="research-highlights-title">
   <div class="home-section-head"><h2 id="research-highlights-title">{zh ? '研究亮點' : 'Research highlights'}</h2><a href={withBase(zh ? 'zh/publications' : 'publications')}>{zh ? '所有著作' : 'All publications'}</a></div>
   <p class="research-highlight-scope">{zh ? `ICLR、ICML、NeurIPS 主會議，共 ${researchHighlights.length} 篇研究。` : `${researchHighlights.length} main-conference papers across ICLR, ICML and NeurIPS.`}</p>
-  <div class="research-highlight-controls" hidden>
-    <div class="research-topic-filters" role="group" aria-label={zh ? '依研究主題瀏覽' : 'Browse by research topic'}>
-      <button type="button" data-topic-filter="all" aria-pressed="true">{zh ? '全部主題' : 'All topics'}</button>
-      {researchTopics.map(t => <button type="button" data-topic-filter={t.id} aria-pressed="false">{t.label} · {researchHighlights.filter(h => h.topic === t.id).length}</button>)}
+  <div class="research-highlight-controls" id="research-browse-controls" hidden>
+    <div class="research-view-modes" role="group" aria-label={zh ? '研究瀏覽範圍' : 'Research collection'}>
+      <button type="button" data-research-view="featured" aria-pressed="true" aria-controls="research-highlight-grid">{zh ? '精選 4 篇' : 'Featured 4'}</button>
+      <button type="button" data-research-view="all" aria-pressed="false" aria-controls="research-highlight-grid">{zh ? `全部 ${researchHighlights.length} 篇` : `All ${researchHighlights.length} papers`}</button>
     </div>
-    <details class="research-conference-filters"><summary>{zh ? '依會議篩選' : 'Filter by conference'}</summary>
+    <h3 class="research-filter-heading">{zh ? '依主要研究問題探索' : 'Explore by primary research question'}</h3>
+    <p class="research-filter-help">{zh ? `選擇主題會搜尋全部 ${researchHighlights.length} 篇；每篇依主要研究問題分類。` : `Topics search all ${researchHighlights.length} papers, grouped by their primary research question.`}</p>
+    <div class="research-topic-filters" role="group" aria-label={zh ? '依研究主題瀏覽' : 'Browse by research topic'} aria-describedby="research-topic-guide">
+      <button type="button" data-topic-filter="all" data-filter-label={zh ? '全部主題' : 'All topics'} aria-pressed="true">{zh ? '全部主題' : 'All topics'} <span data-filter-count>· {researchHighlights.length}</span></button>
+      {researchTopics.map(t => <button type="button" data-topic-filter={t.id} data-filter-label={t.label} data-topic-guide={t.guide[lang]} aria-pressed="false">{t.label} <span data-filter-count>· {researchHighlights.filter(h => h.topic === t.id).length}</span></button>)}
+    </div>
+    <p class="research-topic-guide" id="research-topic-guide" data-topic-guide-output>{zh ? '先看四篇精選，或選一個你想了解的研究問題。' : 'Start with four featured papers, or choose a research question to explore.'}</p>
+    <details class="research-conference-filters"><summary>{zh ? '進一步依會議篩選' : 'Narrow by conference'} <span data-conference-selection></span></summary>
+    <p>{zh ? '同時符合所選主題與會議；數字為目前主題下的篇數。' : 'Results match both topic and conference. Counts reflect the selected topic.'}</p>
     <div role="group" aria-label={zh ? '依會議瀏覽研究' : 'Browse research by conference'}>
-      <button type="button" data-conference-filter="all" aria-pressed="true">{zh ? '全部' : 'All'} · {researchHighlights.length}</button>
-      {conferences.map(c => <button type="button" data-conference-filter={c} aria-pressed="false">{c} · {researchHighlights.filter(h => h.conference === c).length}</button>)}
+      <button type="button" data-conference-filter="all" data-filter-label={zh ? '全部會議' : 'All conferences'} aria-pressed="true">{zh ? '全部會議' : 'All conferences'} <span data-filter-count>· {researchHighlights.length}</span></button>
+      {conferences.map(c => <button type="button" data-conference-filter={c} data-filter-label={c} aria-pressed="false">{c} <span data-filter-count>· {researchHighlights.filter(h => h.conference === c).length}</span></button>)}
     </div>
     </details>
-    <button class="research-filter-reset" type="button" data-research-reset>{zh ? '重設篩選' : 'Reset filters'}</button>
-    <p data-research-count role="status" aria-live="polite"></p>
+    <div class="research-filter-state">
+      <p data-research-count role="status" aria-live="polite" aria-atomic="true"></p>
+      <button class="research-filter-reset" type="button" data-research-reset hidden>{zh ? '清除篩選' : 'Clear filters'}</button>
+    </div>
   </div>
   <div class="research-highlight-grid" id="research-highlight-grid">
-    {researchHighlights.map(item => { const figure = researchFigureArt[item.kind]; return <article class="research-highlight" data-highlight={item.kind} data-conference={item.conference} data-topic={item.topic}>
+    {researchHighlights.map((item, index) => { const figure = researchFigureArt[item.kind]; return <>
+      {index === 4 && <div class="research-additional-heading" data-research-additional hidden>
+        <h3 tabindex="-1">{zh ? `繼續探索 · 其餘 ${researchHighlights.length - 4} 篇研究` : `Keep exploring · ${researchHighlights.length - 4} more papers`}</h3>
+        <div><a href="#research-browse-controls">{zh ? '回到篩選' : 'Back to filters'}</a><button type="button" data-research-collapse>{zh ? '收合為四篇精選' : 'Show featured four'}</button></div>
+      </div>}
+      <article id={`research-${item.kind}`} class="research-highlight" data-highlight={item.kind} data-conference={item.conference} data-topic={item.topic}>
       <p class="research-highlight-venue">{item.paper.venue}</p>
       <h3>{item.question[lang]}</h3>
       <p class="research-card-problem">{item.preview.problem[lang]}</p>
@@ -48,81 +63,29 @@ const conferences = ['ICLR', 'ICML', 'NeurIPS'];
         <a href={item.paper.url ?? withBase(`${zh ? 'zh/' : ''}publications#${publicationAnchor(item.paper.title)}`)}>{item.paper.url ? (zh ? '閱讀論文' : 'Read paper') : (zh ? '查看著作紀錄' : 'Publication record')}</a>
         {item.paper.links?.map(link => <a href={withBase(link.href)}>{link.label.replace(/^\[|\]$/g, '')}</a>)}
       </div>
-    </article>; })}
+    </article></>; })}
   </div>
+  <div class="research-list-footer"><a href="#research-browse-controls" data-research-back hidden>{zh ? '回到研究篩選 ↑' : 'Back to research filters ↑'}</a>
   <button class="research-highlight-more" type="button" data-research-more aria-expanded="false" aria-controls="research-highlight-grid" hidden>{zh ? `查看全部 ${researchHighlights.length} 篇研究` : `View all ${researchHighlights.length} papers`}</button>
+  </div>
 </section>
 
-<dialog class="research-figure-dialog" id="research-figure-dialog" aria-labelledby="research-figure-dialog-title">
-  <header><h2 id="research-figure-dialog-title"></h2><form method="dialog"><button type="submit">{zh ? '關閉' : 'Close'}</button></form></header>
-  <div class="research-figure-viewport"><img data-enlarged-figure alt="" /></div>
-  <p data-enlarged-caption></p>
-  <div><button type="button" data-figure-zoom aria-pressed="false">{zh ? '放大細節／捲動查看' : 'Zoom details / scroll to explore'}</button><a data-enlarged-original target="_blank" rel="noopener">{zh ? '另開高解析圖片' : 'Open full-resolution image'}</a><a data-enlarged-source target="_blank" rel="noopener">{zh ? '查看原始來源' : 'Original source'}</a></div>
+<dialog class="research-figure-dialog" id="research-figure-dialog" aria-labelledby="research-figure-dialog-title" aria-describedby="research-figure-hint">
+  <header><h2 id="research-figure-dialog-title"></h2><form method="dialog"><button type="submit" autofocus>{zh ? '關閉' : 'Close'} <span aria-hidden="true">×</span></button></form></header>
+  <div class="research-figure-toolbar">
+    <button type="button" data-figure-zoom aria-pressed="false" aria-controls="research-figure-viewport" disabled>{zh ? '放大細節' : 'Zoom details'}</button>
+    <a data-enlarged-original target="_blank" rel="noopener">{zh ? '另開原圖 ↗' : 'Open image ↗'}</a>
+  </div>
+  <p class="research-figure-hint" id="research-figure-hint" data-figure-hint></p>
+  <div class="research-figure-stage" aria-busy="true">
+    <div class="research-figure-viewport" id="research-figure-viewport" tabindex="0" role="region" aria-label={zh ? '論文圖片，可使用方向鍵捲動' : 'Paper figure, scrollable with arrow keys'}><img data-enlarged-figure alt="" draggable="false" /></div>
+    <div class="research-figure-loading" data-figure-loading role="status"><span data-figure-load-message></span><button type="button" data-figure-retry hidden>{zh ? '重新載入' : 'Retry'}</button></div>
+  </div>
+  <details class="research-figure-credit"><summary>{zh ? '圖說與原始來源' : 'Caption and original source'}</summary><div><p data-enlarged-caption></p><a data-enlarged-source target="_blank" rel="noopener">{zh ? '查看原始來源 ↗' : 'Original source ↗'}</a></div></details>
 </dialog>
 <script>
-  const section = document.querySelector<HTMLElement>('[data-research-highlights]');
-  if (section) {
-    const cards = Array.from(section.querySelectorAll<HTMLElement>('[data-highlight]'));
-    const controls = section.querySelector<HTMLElement>('.research-highlight-controls')!;
-    const filters = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-conference-filter]'));
-    const more = section.querySelector<HTMLButtonElement>('[data-research-more]')!;
-    const status = section.querySelector<HTMLElement>('[data-research-count]')!;
-    const zh = section.dataset.lang === 'zh';
-    const topics = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-topic-filter]'));
-    let topic = 'all';
-    let selected = 'all';
-    let expanded = false;
-    const update = () => {
-      let visible = 0;
-      cards.forEach((card, index) => {
-        const match = (selected === 'all' || card.dataset.conference === selected) && (topic === 'all' || card.dataset.topic === topic);
-        card.hidden = !match || (selected === 'all' && topic === 'all' && !expanded && index >= 4);
-        if (!card.hidden) visible++;
-      });
-      filters.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.conferenceFilter === selected)));
-      topics.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.topicFilter === topic)));
-      status.textContent = zh ? visible ? `顯示 ${visible} / ${cards.length} 篇研究` : '此組合沒有研究，請調整主題或重設篩選。' : visible ? `Showing ${visible} of ${cards.length} papers` : 'No matching papers. Change a topic or reset filters.';
-      more.hidden = selected !== 'all' || topic !== 'all' || cards.length <= 4;
-      more.setAttribute('aria-expanded', String(expanded));
-      more.textContent = expanded ? (zh ? '收合，先看四篇精選' : 'Show four featured papers') : (zh ? `查看全部 ${cards.length} 篇研究` : `View all ${cards.length} papers`);
-    };
-    filters.forEach(button => button.addEventListener('click', () => { selected = button.dataset.conferenceFilter!; update(); }));
-    topics.forEach(button => button.addEventListener('click', () => { topic = button.dataset.topicFilter!; update(); }));
-    section.querySelector('[data-research-reset]')?.addEventListener('click', () => { selected = topic = 'all'; expanded = false; update(); });
-    more.addEventListener('click', () => {
-      expanded = !expanded;
-      update();
-      if (expanded) {
-        const heading = cards[4]?.querySelector<HTMLElement>('h3');
-        heading?.setAttribute('tabindex', '-1');
-        heading?.focus({ preventScroll: true });
-        heading?.scrollIntoView({ block: 'start', behavior: 'auto' });
-      }
-    });
-    controls.hidden = false;
-    update();
-  }
-
+  import { initResearchHighlights, initResearchFigureDialog } from '../lib/researchHighlights';
+  document.querySelectorAll<HTMLElement>('[data-research-highlights]').forEach(initResearchHighlights);
   const dialog = document.querySelector<HTMLDialogElement>('#research-figure-dialog');
-  if (dialog && typeof dialog.showModal === 'function') {
-    document.querySelectorAll<HTMLAnchorElement>('[data-paper-figure]').forEach(link => link.addEventListener('click', event => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      const image = dialog.querySelector<HTMLImageElement>('[data-enlarged-figure]')!;
-      image.src = link.href;
-      image.alt = link.querySelector('img')?.alt ?? '';
-      dialog.querySelector('#research-figure-dialog-title')!.textContent = link.dataset.figureTitle ?? '';
-      dialog.querySelector('[data-enlarged-caption]')!.textContent = link.dataset.figureCaption ?? '';
-      dialog.querySelector<HTMLAnchorElement>('[data-enlarged-original]')!.href = link.href;
-      dialog.querySelector<HTMLAnchorElement>('[data-enlarged-source]')!.href = link.dataset.figureSource!;
-      dialog.querySelector('.research-figure-viewport')!.classList.remove('is-zoomed');
-      dialog.querySelector('[data-figure-zoom]')!.setAttribute('aria-pressed', 'false');
-      dialog.showModal();
-    }));
-    dialog.querySelector('[data-figure-zoom]')?.addEventListener('click', event => {
-      const zoomed = dialog.querySelector('.research-figure-viewport')!.classList.toggle('is-zoomed');
-      (event.currentTarget as HTMLElement).setAttribute('aria-pressed', String(zoomed));
-    });
-    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
-  }
+  if (dialog) initResearchFigureDialog(dialog);
 </script>

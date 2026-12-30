@@ -1,4 +1,4 @@
-/** Autoplay is enhancement only: the first illustration works without JS. */
+/** Autoplay is enhancement only: the first featured paper works without JS. */
 export function initResearchAtlas(root: HTMLElement) {
   if (root.dataset.atlasReady) return;
   const slides = Array.from(root.querySelectorAll<HTMLElement>('[data-atlas-slide]'));

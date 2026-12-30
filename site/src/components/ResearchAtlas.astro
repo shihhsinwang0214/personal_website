@@ -1,57 +1,42 @@
 ---
 import { Image } from 'astro:assets';
 import PixelIcon from './PixelIcon.astro';
-import { withBase } from '../lib/url';
-import { publications } from '../data/content';
-import noise from '../assets/navigation/atlas-research-candidates/01-noise-to-structure-v1.png';
-import geometry from '../assets/navigation/atlas-research-candidates/02-geometric-compass-v1.png';
-import steering from '../assets/navigation/atlas-research-candidates/06-generative-steering-v1.png';
+import { researchHighlights, researchTopics } from '../data/researchHighlights';
+import { researchFigureArt } from '../data/researchFigureArt';
 interface Props { lang: 'en' | 'zh' }
 const { lang } = Astro.props;
 const zh = lang === 'zh';
-const papers = publications.flatMap(group => group.items);
-const paper = (title: string) => {
-  const match = papers.find(item => item.title === title);
-  if (!match?.url) throw new Error(`Atlas paper link missing: ${title}`);
-  return match;
-};
-const slides = [
-  { image: noise, title: 'Single-step / Few-step Generation',
-    question: zh ? '如何把雜訊，變成多樣而合理的資料？' : 'How can noise become diverse, plausible data?',
-    paper: paper('RMFlow: Refined Mean Flow by a Noise-Injection Step for Multimodal Generation'), label: 'RMFlow · ICLR 2026',
-    note: 'notes/course/diffusion-models-applications', lesson: zh ? '讀教材：Diffusion Models 與 Flow Matching' : 'Learn: diffusion models & Flow Matching' },
-  { image: geometry, title: 'Geometric Deep Learning',
-    question: zh ? '如何替旋轉後的 3D point clouds 建立一致的 reference frame？' : 'How can we build consistent frames for rotated 3D point clouds?',
-    paper: paper('An Explicit Frame Construction for Normalizing 3D Point Clouds'), label: 'Frame construction · ICML 2024',
-    note: 'notes/course/geometric-deep-learning', lesson: zh ? '讀教材：Geometric Deep Learning' : 'Learn: geometric deep learning' },
-  { image: steering, title: 'Test-time Steering',
-    question: zh ? '不重新訓練，能讓生成結果更符合需求嗎？' : 'Can we steer generation without retraining the model?',
-    paper: paper('Test-Time Guidance for Flow-Based Generative Models via Parallel Tempering on Source Distributions'), label: 'Parallel tempering · ICML 2026',
-    note: 'notes/dma-w10-0-test-time-steering', lesson: zh ? '讀教材：Test-time Steering' : 'Learn: test-time steering' },
-];
+// A small selection invites readers into the full collection below; ICML 2024 leads.
+const slides = ['frame', 'rigidity', 'rmflow', 'pcn'].map(kind => {
+  const highlight = researchHighlights.find(item => item.kind === kind)!;
+  return { ...highlight, figure: researchFigureArt[kind], title: researchTopics.find(topic => topic.id === highlight.topic)!.label };
+});
 ---
-<section class="hero-atlas" data-research-atlas data-lang={lang} role="group" aria-roledescription={zh ? '輪播' : 'carousel'} aria-label={zh ? 'Research Atlas 研究主題圖集' : 'Research Atlas illustrations'} data-pagefind-ignore>
+<section class="hero-atlas hero-research-spotlight" data-research-atlas data-lang={lang} role="group" aria-roledescription={zh ? '輪播' : 'carousel'} aria-label={zh ? 'Research Highlights 精選研究' : 'Featured research highlights'} data-pagefind-ignore>
+  <p class="atlas-label">RESEARCH HIGHLIGHTS <span data-atlas-count>01 / 04</span></p>
   <div class="atlas-frame" aria-live="off">
     {slides.map((slide, i) => (
-      <div class:list={['atlas-slide', { 'is-active': i === 0 }]} data-atlas-slide data-title={slide.title} role="group" aria-roledescription={zh ? '圖像' : 'slide'} aria-label={`${i + 1} / ${slides.length} · ${slide.title}`} aria-hidden={i !== 0} inert={i !== 0}>
-        <Image src={slide.image} alt="" width={360} widths={[160, 320, 540, 720]} sizes="(max-width: 600px) 180px, 240px" format="webp" quality={85} loading="eager" fetchpriority={i === 0 ? 'high' : 'low'} decoding="async" />
+      <div class:list={['atlas-slide', { 'is-active': i === 0 }]} data-atlas-slide data-title={slide.title} role="group" aria-roledescription={zh ? '研究' : 'slide'} aria-label={`${i + 1} / ${slides.length} · ${slide.paper.venue}`} aria-hidden={i !== 0} inert={i !== 0}>
+        <a class="spotlight-figure" href={`#research-${slide.kind}`} data-research-target={slide.kind} aria-label={zh ? `查看研究：${slide.question[lang]}` : `Explore: ${slide.question[lang]}`}>
+          <Image src={slide.figure.image} alt={slide.figure.alt[lang]} widths={[320, 640]} sizes="(max-width: 600px) calc(100vw - 80px), 270px" format="webp" quality={85} loading="eager" fetchpriority={i === 0 ? 'high' : 'low'} decoding="async" />
+        </a>
         <div class="atlas-context">
-          <h2>{slide.question}</h2>
-          <a href={slide.paper.url} title={slide.paper.title}>{zh ? '研究：' : 'Research: '}{slide.label}</a>
-          <a href={withBase(`${zh ? 'zh/' : ''}${slide.note}`)}>{slide.lesson}</a>
+          <p class="spotlight-venue">{slide.paper.venue}</p>
+          <h2>{slide.question[lang]}</h2>
+          <p class="spotlight-contribution">{slide.preview.contribution[lang]}</p>
+          <a href={`#research-${slide.kind}`} data-research-target={slide.kind}>{zh ? '查看這篇研究' : 'Explore this research'} <span aria-hidden="true">→</span></a>
         </div>
       </div>
     ))}
   </div>
-  <p class="atlas-label" aria-hidden="true">RESEARCH ATLAS <span data-atlas-count>01 / 03</span></p>
   <p class="atlas-title" data-atlas-caption aria-hidden="true">{slides[0].title}</p>
   <div class="atlas-controls" hidden>
-    <button type="button" data-atlas-prev aria-label={zh ? '上一張研究主題圖' : 'Previous research illustration'}><PixelIcon name="left" size={16} /></button>
+    <button type="button" data-atlas-prev aria-label={zh ? '上一篇精選研究' : 'Previous featured paper'}><PixelIcon name="left" size={16} /></button>
     <button type="button" data-atlas-rotation aria-label={zh ? '暫停自動切換' : 'Pause automatic rotation'}>
       <svg class="atlas-pause-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M5 3h5v18H5zm9 0h5v18h-5z" /></svg>
       <svg class="atlas-play-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M5 3h4v3h5v3h5v6h-5v3H9v3H5z" /></svg>
     </button>
-    <button type="button" data-atlas-next aria-label={zh ? '下一張研究主題圖' : 'Next research illustration'}><PixelIcon name="right" size={16} /></button>
+    <button type="button" data-atlas-next aria-label={zh ? '下一篇精選研究' : 'Next featured paper'}><PixelIcon name="right" size={16} /></button>
   </div>
   <span class="visually-hidden" data-atlas-announcement aria-live="polite" aria-atomic="true"></span>
 </section>
