@@ -41,10 +41,111 @@ const entries = [
     description: {"zh": "結合理論分析與實驗，拆開 feature type 與 dimension 的影響，釐清固定 dimension 時提高 type 的效益，以及局部 invariant features 的限制。", "en": "Theory and experiments separate feature type from dimension, examining the benefits of higher types at fixed dimension and the limitations of local invariant features."} },
 ];
 
+
+export const researchTopics = [
+  { id: 'geometry', label: 'Geometric Deep Learning' },
+  { id: 'flow', label: 'Flow Matching' },
+  { id: 'fewstep', label: 'Single-step / Few-step Generation' },
+  { id: 'steering', label: 'Test-time Steering' },
+];
+const topicByKind: Record<string, string> = {"rigidity": "geometry", "protein": "geometry", "frame": "geometry", "steerable": "geometry", "flow": "flow", "rmflow": "fewstep", "tempering": "steering", "pcn": "steering", "spt": "steering"};
+const previews: Record<string, { problem: { zh: string; en: string }; contribution: { zh: string; en: string } }> = {
+  "rigidity": {
+    "problem": {
+      "zh": "連線太多會拖慢計算，太少又可能漏掉分子的空間資訊。",
+      "en": "Too many edges are expensive; too few can lose molecular geometry."
+    },
+    "contribution": {
+      "zh": "以 spherical convex hull 建立兼顧 sparsity、connectivity 與 rigidity 的 molecular graph。",
+      "en": "Spherical convex hulls provide sparse molecular graphs with connectivity and rigidity guarantees."
+    }
+  },
+  "protein": {
+    "problem": {
+      "zh": "模型需要連起蛋白質的局部結構與跨區域關係，同時控制計算成本。",
+      "en": "Protein models need both local detail and long-range relationships at manageable cost."
+    },
+    "contribution": {
+      "zh": "以 secondary structure motifs 建立 hierarchical graph，分別學習局部與整體關係。",
+      "en": "A hierarchy of secondary structure motifs connects within-motif and between-motif learning."
+    }
+  },
+  "flow": {
+    "problem": {
+      "zh": "Velocity field 的訓練誤差很小，生成分布仍可能偏離目標。",
+      "en": "A small velocity-field training error alone does not ensure an accurate probability path."
+    },
+    "contribution": {
+      "zh": "同時對齊 velocity field 與他的 divergence，改善 Flow Matching 的生成品質。",
+      "en": "Match both the velocity field and its divergence to improve Flow Matching."
+    }
+  },
+  "rmflow": {
+    "problem": {
+      "zh": "1-NFE 很快，但 MeanFlow 的生成品質仍可能不足。",
+      "en": "One model evaluation is fast, but MeanFlow sample quality can fall short."
+    },
+    "contribution": {
+      "zh": "在一次 MeanFlow transport 後加入 noise-injection refinement，維持 1-NFE 並改善品質。",
+      "en": "Noise-injection refinement improves one-step MeanFlow generation while retaining 1-NFE."
+    }
+  },
+  "frame": {
+    "problem": {
+      "zh": "同一個 3D point cloud 換個朝向，既有 normalization 可能失效。",
+      "en": "Existing normalization can fail when a point cloud changes orientation."
+    },
+    "contribution": {
+      "zh": "直接構造 reference frame，讓不同朝向的資料能以一致方式交給模型。",
+      "en": "Explicit reference frames normalize orientations for downstream models."
+    }
+  },
+  "steerable": {
+    "problem": {
+      "zh": "更高的 feature type 帶來的進步，可能混合了 dimension 增加的影響。",
+      "en": "Higher feature types and larger dimensions are often confounded."
+    },
+    "contribution": {
+      "zh": "拆開 feature type 與 dimension，分析 steerable features 真正帶來的效益。",
+      "en": "Theory and experiments isolate feature type from feature dimension."
+    }
+  },
+  "pcn": {
+    "problem": {
+      "zh": "Steering 可能只找到單一 mode，錯過其他同樣符合目標的結果。",
+      "en": "Steering can collapse to one mode and miss other good solutions."
+    },
+    "contribution": {
+      "zh": "以 pCN sampling 與 Parallel Tempering 探索多個 high-reward modes。",
+      "en": "pCN sampling and parallel tempering explore multiple high-reward modes."
+    }
+  },
+  "spt": {
+    "problem": {
+      "zh": "Reward 不一定提供 gradient，guidance 也可能卡在複雜的搜尋空間。",
+      "en": "Rewards may lack gradients, and complex landscapes can trap guidance."
+    },
+    "contribution": {
+      "zh": "在 source space 使用 Parallel Tempering，搜尋符合目標的 samples。",
+      "en": "Source Parallel Tempering searches for high-reward samples in source space."
+    }
+  },
+  "tempering": {
+    "problem": {
+      "zh": "合理的蛋白質或 DNA，還不一定符合指定目標。",
+      "en": "Plausible proteins or DNA may still fail to meet a desired objective."
+    },
+    "contribution": {
+      "zh": "以 Parallel Tempering 協調不同 temperature 的探索，改善 Masked Diffusion Models 的 test-time steering。",
+      "en": "Parallel Tempering improves test-time steering for Masked Diffusion Models."
+    }
+  }
+};
+
 export const researchHighlights = entries.map(entry => {
   const paper = papers.find(paper => paper.title === entry.title);
   if (!paper) throw new Error(`Missing research highlight: ${entry.title}`);
-  return { ...entry, paper, conference: paper.venue.match(/^(ICLR|ICML|NeurIPS)/)![0] };
+  return { ...entry, paper, topic: topicByKind[entry.kind], preview: previews[entry.kind], conference: paper.venue.match(/^(ICLR|ICML|NeurIPS)/)![0] };
 });
 
 // Fail the build if a main-conference publication is omitted or counted twice.
